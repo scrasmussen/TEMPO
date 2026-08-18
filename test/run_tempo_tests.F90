@@ -4,7 +4,7 @@ program run_tempo_tests
     test_snow_sedimentation, test_cloud_number_aerosolaware, &
     test_cloud_number_non_aerosolaware, test_cloud_number_ml, &
     test_ml_cloud_effective_radius
-  
+
   implicit none
 
   real, dimension(7) :: sedi_tests = &
@@ -13,10 +13,10 @@ program run_tempo_tests
 
   ! tempo init
   call test_tempo_init()
-  
+
   ! ml cloud effective radius
   call test_ml_cloud_effective_radius(dt=20.)
-  
+
   ! test cloud number concentration
   call test_cloud_number_aerosolaware(dt=20.)
   call test_cloud_number_non_aerosolaware(dt=20.)

@@ -2,13 +2,13 @@ module module_mp_tempo_diags
   !! diagnostic output
   use module_mp_tempo_params, only : wp, sp, dp, create_bins, r1, pi
   use module_mp_tempo_utils, only : get_nuc, snow_moments
-  
+
   implicit none
   private
-  
+
   public :: reflectivity_10cm, effective_radius, max_hail_diam, freezing_rain
 
-  contains 
+  contains
 
   subroutine effective_radius(temp, l_qc, nc, ilamc, l_qi, ilami, l_qs, rs, &
     re_qc, re_qi, re_qs)
@@ -51,8 +51,8 @@ module module_mp_tempo_diags
         tc0 = min(-0.1, temp(k)-t0)
         call snow_moments(rs=rs(k), tc=tc0, smob=smob, smoc=smoc)
         re_qs(k) = max(5.01e-6_wp, min(real(0.5_wp*(smoc/smob), kind=wp), 999.e-6_wp))
-      endif 
-    enddo 
+      endif
+    enddo
   end subroutine effective_radius
 
 
@@ -60,7 +60,7 @@ module module_mp_tempo_diags
     temp, l_qr, rr, nr, ilamr, l_qs, rs, smoc, smob, smoz, &
     l_qg, rg, ng, idx, ilamg, dbz)
     !! 10-cm radar reflectivity
-    !! 
+    !!
     !! contributions from melting snow and graupel are optionally included
     !!
     !! \(Z_{e} = \int_0^\infty D^{6}n(D)dD\) and \(dbz = 10*log10(Z_{e}*1\times 10^{18})\)
@@ -87,7 +87,7 @@ module module_mp_tempo_diags
 
     do k = nz, 1, -1
       dbz(k) = -35._wp
-       
+
       if (l_qr(k)) then
         lamr = 1._dp/ilamr(k)
         n0_r = nr(k)*org2*lamr**cre(2)
@@ -102,7 +102,7 @@ module module_mp_tempo_diags
             ze_snow(k) = reflectivity_from_melting_snow(rs(k), &
               smob(k), smoc(k), rr(k))
           endif
-        endif 
+        endif
       endif
       if (l_qg(k)) then
         n0_g = ng(k)*ogg2*(1._dp/ilamg(k))**cge(2,1)
@@ -114,7 +114,7 @@ module module_mp_tempo_diags
             ze_graupel(k) = reflectivity_from_melting_graupel(rg(k), ng(k), &
               ilamg(k), idx(k), rr(k))
           endif
-        endif 
+        endif
       endif
       dbz(k) = max(-35._wp, 10._wp*real(log10((ze_rain(k)+ze_snow(k)+ze_graupel(k))*1.e18_dp), kind=wp))
     enddo
@@ -140,7 +140,7 @@ module module_mp_tempo_diags
     enddo kloop
   end function find_melting_level
 
-  
+
   function complex_water_ray(lambda, t) result(refractive_index)
     use module_mp_tempo_params, only : pi
     !! complex refractive index of water
@@ -167,7 +167,7 @@ module module_mp_tempo_diags
       sin(alpha*pi*0.5_dp)+1._dp)) / nenner
     epsi = ((epss-epsinf) * ((lambdas/lambda)**(1_dp-alpha) * &
       cos(alpha*pi*0.5_dp)+0._dp)) / nenner + lambda*1.25664_dp/1.88496_dp
-    
+
     refractive_index = sqrt(cmplx(epsr,-epsi, kind=dp))
   end function complex_water_ray
 
@@ -196,8 +196,8 @@ module module_mp_tempo_diags
     alfa = (0.00504_dp + 0.0062_dp*theta) * exp(-22.1_dp*theta)
 
     refractive_index = 3.1884_dp + 9.1e-4_dp*(tk-273.16_dp)
-    refractive_index = refractive_index+ cmplx(0.0_dp, (alfa/f + beta*f), kind=dp) 
-    refractive_index = sqrt(conjg(refractive_index))     
+    refractive_index = refractive_index+ cmplx(0.0_dp, (alfa/f + beta*f), kind=dp)
+    refractive_index = sqrt(conjg(refractive_index))
   end function complex_ice_maetzler
 
 
@@ -208,7 +208,7 @@ module module_mp_tempo_diags
     use module_mp_tempo_params, only : am_g, bm_g, obmg, ocmg, mu_g, ogg2, cge, &
       gbins_radar, dgbins_radar, radar_bins
 
-    real(wp), intent(in) :: rg, ng, rr 
+    real(wp), intent(in) :: rg, ng, rr
     real(dp), intent(in) :: ilamg
     integer, intent(in) :: idx
     real(dp), parameter :: melt_outside = 0.9_dp
@@ -259,7 +259,7 @@ module module_mp_tempo_diags
     use module_mp_tempo_params, only : am_s, bm_s, lam0, lam1, obms, ocms, kap0, kap1, mu_s, &
       sbins_radar, dsbins_radar, radar_bins
 
-    real(wp), intent(in) :: rs, rr 
+    real(wp), intent(in) :: rs, rr
     real(dp), intent(in) :: smob, smoc
     real(dp), parameter :: melt_outside = 0.9_dp
     real(dp), parameter :: lambda_radar = 0.10_dp  ! in meters
@@ -325,7 +325,7 @@ module module_mp_tempo_diags
     fm = max(min(fmelt, 1._dp), 0._dp) ! limit melt fraction between 0 and 1
     mra = max(min(meltratio_outside, 1._dp), 0._dp) ! ratio of (melt on outside) / (melt on indside)
     mra = mra + (1._dp-mra)*fm ! force mra to 1 when fm = 1
-    
+
     x_w = x_g * fm
     d_g = a_geo * x_g**b_geo
     if (d_g >= r1) then
@@ -352,7 +352,7 @@ module module_mp_tempo_diags
       d_large = (6._dp / pi * volg) ** (1._dp/3._dp)
       volice = (x_g - x_w) / (volg * 900._dp)
       volwater = x_w / (1000._dp * volg)
-      volair = 1.0_dp - volice - volwater    
+      volair = 1.0_dp - volice - volwater
 
       volmix1 = volice / max(volice+volwater,1e-10_dp)
       volmix2 = 1._dp - volmix1
@@ -389,7 +389,7 @@ module module_mp_tempo_diags
       ! Rayleigh backscattering coefficient of melting particle
       backscatter = (abs((m_core**2-1._dp)/(m_core**2+2._dp)))**2 * pi*pi*pi*pi*pi * d_large**6 / &
         (lambda_radar*lambda_radar*lambda_radar*lambda_radar)
-    else 
+    else
       backscatter = 0._dp
     endif
   end subroutine rayleigh_soak_wetgraupel
@@ -397,7 +397,7 @@ module module_mp_tempo_diags
 
   subroutine max_hail_diam(rho, rg, ng, ilamg, idx, max_hail_diameter)
     !! estimates maximmum hail diameter [mm] using a binned approach
-    !! 
+    !!
     !! see [Jensen et al. (2023)](https://doi.org/10.1175/MWR-D-21-0319.1)
     use module_mp_tempo_params, only : hbins, dhbins, rho_g, ogg2, cge, nhbins, mu_g
 
@@ -451,8 +451,8 @@ module module_mp_tempo_diags
       frz_rain = rain_precip
       if (present(cloud_precip)) then
         frz_rain = frz_rain + cloud_precip
-      endif 
-    endif   
+      endif
+    endif
   end subroutine freezing_rain
 
 end module module_mp_tempo_diags

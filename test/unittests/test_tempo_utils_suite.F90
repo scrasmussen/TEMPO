@@ -30,7 +30,7 @@ module test_tempo_utils_suite
   subroutine CalcGammaP_a8x8(error)
     !! test calc_gamma_p with a=8 and x=8
     type(error_type), allocatable, intent(out) :: error
-    real(wp) :: value_from_wolfram = 0.54703919051300551 
+    real(wp) :: value_from_wolfram = 0.54703919051300551
 
     call check(error, abs(calc_gamma_p(8.,8.) - value_from_wolfram) < 1.e-6_wp)
     if (allocated(error)) return
@@ -40,7 +40,7 @@ module test_tempo_utils_suite
   subroutine TableEfrw_allZeroFalse(error)
     !! test for proper initialization of t_efrw
     type(error_type), allocatable, intent(out) :: error
-    call initialize_bins_for_tables() 
+    call initialize_bins_for_tables()
     call initialize_array_efrw()
     write(*,*) shape(t_efrw)
     call compute_efrw()
@@ -52,7 +52,7 @@ module test_tempo_utils_suite
   subroutine TableEfsw_allZeroFalse(error)
     !! test for proper initialization of t_efsw
     type(error_type), allocatable, intent(out) :: error
-    call initialize_bins_for_tables() 
+    call initialize_bins_for_tables()
     call initialize_array_efsw()
     call compute_efsw()
     call check(error, all(t_efsw==0.0_dp), .false.)

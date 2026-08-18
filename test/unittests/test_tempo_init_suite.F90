@@ -29,7 +29,7 @@ module test_tempo_init_suite
       ]
   end subroutine collect_tempo_init_suite
 
-    
+
   subroutine InitializeGraupelVars_dimNrhg9_when_HailAwareTrue(error)
     !! test hail-aware initialization
     type(error_type), allocatable, intent(out) :: error

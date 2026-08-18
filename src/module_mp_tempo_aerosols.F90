@@ -20,7 +20,7 @@ module module_mp_tempo_aerosols
     real(wp) :: hgt(size(dz1d))
     real(wp) :: h_01, niccn3
     integer :: k, nz
-    
+
     nz = size(dz1d)
     hgt = 0._wp
     do k = 2, nz
@@ -51,7 +51,7 @@ module module_mp_tempo_aerosols
     real(wp), dimension(:), allocatable :: hgt
     real(wp) :: h_01, niin3
     integer :: k, nz
-    
+
     nz = size(dz1d)
     allocate(hgt(nz), source=0._wp)
     do k = 2, nz

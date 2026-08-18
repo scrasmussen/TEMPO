@@ -10,7 +10,7 @@ module machine
     kind_dbl_prec = 8
 
 ! physics single precision flag
-#ifndef SINGLE_PREC 
+#ifndef SINGLE_PREC
   integer, parameter :: kind_phys = kind_dbl_prec
 #else
   integer, parameter :: kind_phys = kind_sngl_prec

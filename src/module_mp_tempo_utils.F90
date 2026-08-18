@@ -3,7 +3,7 @@ module module_mp_tempo_utils
   use module_mp_tempo_params, only : wp, sp, dp
   implicit none
   private
-  
+
   public :: snow_moments, calc_gamma_p, get_nuc, get_constant_cloud_number, &
     calc_rslf, calc_rsif, compute_efrw, compute_efsw, compute_drop_evap, qi_aut_qs
 
@@ -13,19 +13,19 @@ module module_mp_tempo_utils
     !! returns land-specific value of cloud droplet number concentration
     !! when aerosol-aware = false if land = 1, else returns ocean-specific value
     use module_mp_tempo_params, only : nt_c_l, nt_c_o
-    
+
     integer, intent(in), optional :: land
     real(wp), dimension(:), intent(out) :: nc
 
     nc = nt_c_l
     if (present(land)) then
       if (land /= 1) nc = nt_c_o
-    endif 
+    endif
   end subroutine get_constant_cloud_number
 
 
   function calc_gamma_p(a, x) result(gamma_p)
-    !! normalized lower gamma function calculated either with a 
+    !! normalized lower gamma function calculated either with a
     !! series expansion or continued fraction method
     !!
     !! input: a = gamma function argument, x = upper limit of integration
@@ -90,7 +90,7 @@ module module_mp_tempo_utils
     ! if (k == it_max) stop "gamma_series solution did not converge"
     gamma_series = sum * x**a * exp(-x)
   end function calc_gamma_series
-    
+
 
   function calc_gamma_cf(a, x) result(gamma_cf)
     !! solves the normalized upper gamma function \(\gamma(a,x) / \Gamma(a)\)
@@ -142,7 +142,7 @@ module module_mp_tempo_utils
     enddo
     ! if (k == it_max) stop "gamma_cf solution did not converge"
     gamma_cf = exp(-x+a*log(x)) * f / gamma(a)
-  end function calc_gamma_cf   
+  end function calc_gamma_cf
 
 
   subroutine snow_moments(rs, tc, smob, smoc, ns, smo0, smo1, smo2, smoe, smof, smog, smoz)
@@ -160,7 +160,7 @@ module module_mp_tempo_utils
     ! somz = (bm**2)th moment for reflectivity
     use module_mp_tempo_params, only : bm_s, sa, sb, &
       oams, cse, csg, lam0, lam1, kap0, kap1, mu_s
-    
+
     real(wp), intent(in) :: rs, tc
     real(dp) :: loga_, a_, b_, smo2_, m0, mrat, slam1, slam2
     real(dp), intent(out) :: smob, smoc
@@ -225,7 +225,7 @@ module module_mp_tempo_utils
     slam2 = m0 * lam1
     if (present(ns)) then
       ns = mrat*kap0/slam1 + mrat*kap1*m0**mu_s*csg(15)/slam2**cse(15)
-    endif 
+    endif
 
     ! bv_s+2 (th) moment. Useful for riming.
     loga_ = sa(1) + sa(2)*tc + sa(3)*cse(13) &
@@ -299,9 +299,9 @@ module module_mp_tempo_utils
 
     x = max(-80._wp, t-273.16_wp)
     esl = c0+x*(c1+x*(c2+x*(c3+x*(c4+x*(c5+x*(c6+x*(c7+x*c8)))))))
-    esl = min(esl, p*0.15) 
+    esl = min(esl, p*0.15)
     !! @note
-    !! even with p = 1050 mb and t = 55 C, the saturation vapor 
+    !! even with p = 1050 mb and t = 55 C, the saturation vapor
     !! pressure only contributes to 15% of the total pressure,
     !! thus the limit on the saturation vapor pressure is set to 15%
     !! @endnote
@@ -342,7 +342,7 @@ module module_mp_tempo_utils
       nu_c = 15
     else
       nu_c = min(15, nint(nu_c_scale/nc) + 2)
-    endif 
+    endif
   end function get_nuc
 
 
@@ -442,9 +442,9 @@ module module_mp_tempo_utils
 
   subroutine qi_aut_qs()
     !! calculates cloud ice conversion to snow
-    !! and depositional growth by binning cloud ice distributions and 
-    !! determining both the size bins > d0s (that are converted to snow) and the 
-    !! depositional growth up to d0s (for cloud ice) and > d0s for snow 
+    !! and depositional growth by binning cloud ice distributions and
+    !! determining both the size bins > d0s (that are converted to snow) and the
+    !! depositional growth up to d0s (for cloud ice) and > d0s for snow
     !! following Harrington et al. (1995)
     !! https://doi.org/10.1175/1520-0469(1995)052<4344:POICCP>2.0.CO;2
     use module_mp_tempo_params, only : wp, sp, dp, &

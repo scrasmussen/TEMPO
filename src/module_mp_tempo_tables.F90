@@ -7,7 +7,7 @@ module module_mp_tempo_tables
   use module_mp_tempo_utils, only : snow_moments, calc_gamma_p, get_nuc
 
 #ifdef build_tables_with_mpi
-  use mpi_f08 
+  use mpi_f08
 #endif
 
   implicit none
@@ -33,7 +33,7 @@ module module_mp_tempo_tables
     ! MPI to speed up the table building process
     integer :: rank, num_proc
 
-    ! set global variables rank and num_proc from MPI_Comm in build_tables program 
+    ! set global variables rank and num_proc from MPI_Comm in build_tables program
     rank = build_tables_rank
     num_proc = build_tables_num_proc
 
@@ -47,15 +47,15 @@ module module_mp_tempo_tables
 #endif
 
       ! hard-code hail aware = true to build lookup tables
-      call initialize_graupel_vars(build_table_hail_flag) 
+      call initialize_graupel_vars(build_table_hail_flag)
       if (tempo_cfgs%verbose) write(*,'(A,L)') 'tempo_build_tables() --- initialized graupel variables using hail aware = ', build_table_hail_flag
 
       ! set parameters that can depend on the host model
-      call initialize_parameters() 
+      call initialize_parameters()
       if (tempo_cfgs%verbose) write(*,'(A)') 'tempo_build_tables() --- initialized parameters'
 
       ! creates log-spaced bins of hydrometers for tables
-      call initialize_bins_for_tables() 
+      call initialize_bins_for_tables()
       if (tempo_cfgs%verbose) write(*,'(A)') 'tempo_build_tables() --- initialized bins for lookup tables'
 
       ! freeze water collection lookup table
@@ -90,7 +90,7 @@ module module_mp_tempo_tables
     call freezewater()
     call cpu_time(timing_end)
     if (tempo_cfgs%verbose) write(*,'(A,I5,A)') 'build_table_freezewater() --- time to build table: ', int(timing_end - timing_start), ' s'
-  end subroutine build_table_freezewater 
+  end subroutine build_table_freezewater
 
 
  subroutine write_table_freezewater(filename, tempo_cfgs)
@@ -135,7 +135,7 @@ module module_mp_tempo_tables
       tcs_racs1, tmr_racs1, tcs_racs2, tmr_racs2, tcr_sacr1, tms_sacr1, & ! data arrays
       tcr_sacr2, tms_sacr2, tnr_racs1, tnr_racs2, tnr_sacr1, tnr_sacr2, & ! data arrays
       ntb_s, ntb_t, ntb_r1, ntb_r ! dimensions
-  
+
     integer, intent(in) :: rank, num_proc
 #ifdef build_tables_with_mpi
     integer :: ierror
@@ -167,10 +167,10 @@ module module_mp_tempo_tables
       allocate(tnr_racs2_flat(size(tnr_racs2)))
       allocate(tnr_sacr1_flat(size(tnr_sacr1)))
       allocate(tnr_sacr2_flat(size(tnr_sacr2)))
-    endif 
+    endif
 
     ! split over the last dimension, nrb_r
-    call get_index_for_rank(ntb_r, rank, num_proc, start_idx, end_idx)    
+    call get_index_for_rank(ntb_r, rank, num_proc, start_idx, end_idx)
     local_dim_size = end_idx - start_idx + 1
     local_flat_size = local_dim_size * ntb_s*ntb_t*ntb_r1
 
@@ -192,7 +192,7 @@ module module_mp_tempo_tables
     if (num_proc == 1) then
       sendcounts(1) = local_flat_size
       displacements(1) = 0 ! MPI displacements start at zero
-    endif 
+    endif
 
 #ifdef build_tables_with_mpi
     call MPI_Allgather(local_flat_size, 1, MPI_INTEGER, sendcounts, 1, MPI_INTEGER, MPI_COMM_WORLD, ierror)
@@ -246,7 +246,7 @@ module module_mp_tempo_tables
       tnr_racs2 = reshape(tnr_racs2_flat, (/ntb_s,ntb_t,ntb_r1,ntb_r/))
       tnr_sacr1 = reshape(tnr_sacr1_flat, (/ntb_s,ntb_t,ntb_r1,ntb_r/))
       tnr_sacr2 = reshape(tnr_sacr2_flat, (/ntb_s,ntb_t,ntb_r1,ntb_r/))
-    endif 
+    endif
 #else
     tcs_racs1 = tcs_racs1_
     tmr_racs1 = tmr_racs1_
@@ -260,7 +260,7 @@ module module_mp_tempo_tables
     tnr_racs2 = tnr_racs2_
     tnr_sacr1 = tnr_sacr1_
     tnr_sacr2 = tnr_sacr2_
-#endif                                                                                       
+#endif
 
 #if build_tables_with_mpi
     call MPI_Barrier(MPI_COMM_WORLD, ierror)
@@ -316,7 +316,7 @@ module module_mp_tempo_tables
     use module_mp_tempo_params, only : table_dp, initialize_arrays_qr_acr_qg, &
       tcg_racg, tmr_racg, tcr_gacr, tnr_racg, tnr_gacr, &
       ntb_g1, ntb_g, nrhg, ntb_r1, ntb_r
-  
+
     integer, intent(in) :: rank, num_proc
 #ifdef build_tables_with_mpi
     integer :: ierror
@@ -338,10 +338,10 @@ module module_mp_tempo_tables
       allocate(tcr_gacr_flat(size(tcr_gacr)))
       allocate(tnr_racg_flat(size(tnr_racg)))
       allocate(tnr_gacr_flat(size(tnr_gacr)))
-    endif 
+    endif
 
     ! split over the last dimension, nrb_r
-    call get_index_for_rank(ntb_r, rank, num_proc, start_idx, end_idx)    
+    call get_index_for_rank(ntb_r, rank, num_proc, start_idx, end_idx)
     local_dim_size = end_idx - start_idx + 1
     local_flat_size = local_dim_size * ntb_g1*ntb_g*nrhg*ntb_r1
 
@@ -356,7 +356,7 @@ module module_mp_tempo_tables
     if (num_proc == 1) then
       sendcounts(1) = local_flat_size
       displacements(1) = 0 ! MPI displacements start at zero
-    endif 
+    endif
 
 #ifdef build_tables_with_mpi
     call MPI_Allgather(local_flat_size, 1, MPI_INTEGER, sendcounts, 1, MPI_INTEGER, MPI_COMM_WORLD, ierror)
@@ -394,14 +394,14 @@ module module_mp_tempo_tables
       tcr_gacr = reshape(tcr_gacr_flat, (/ntb_g1,ntb_g,nrhg,ntb_r1,ntb_r/))
       tnr_racg = reshape(tnr_racg_flat, (/ntb_g1,ntb_g,nrhg,ntb_r1,ntb_r/))
       tnr_gacr = reshape(tnr_gacr_flat, (/ntb_g1,ntb_g,nrhg,ntb_r1,ntb_r/))
-    endif 
+    endif
 #else
     tcg_racg = tcg_racg_
     tmr_racg = tmr_racg_
     tcr_gacr = tcr_gacr_
     tnr_racg = tnr_racg_
     tnr_gacr = tnr_gacr_
-#endif                                                                                       
+#endif
 
 #if build_tables_with_mpi
     call MPI_Barrier(MPI_COMM_WORLD, ierror)
@@ -464,7 +464,7 @@ module module_mp_tempo_tables
   subroutine get_index_for_rank(idx, rank, num_proc, start_idx, end_idx)
     !! returns start and end index values for an array dimension
     !! of size idx distributed over num_procs
-    
+
     integer, intent(in) :: idx, rank, num_proc
     integer, intent(out) :: start_idx, end_idx
     integer :: values_per_proc
@@ -525,7 +525,7 @@ module module_mp_tempo_tables
     do n = 1, nbs
       vs(n) = 1.5_dp*av_s*ds(n)**bv_s * exp(real(-fv_s*ds(n), kind=dp))
     enddo
-    
+
     do m = local_start, local_end
       do k = 1, ntb_r1
         lam_exp = (n0r_exp(k)*am_r*crg(1)/r_r(m))**ore1
@@ -710,7 +710,7 @@ module module_mp_tempo_tables
           enddo
         enddo
       enddo
-    enddo 
+    enddo
   end subroutine qr_acr_qg
 
 
@@ -763,7 +763,7 @@ module module_mp_tempo_tables
               prob = max(0.0_dp, 1.0_dp - exp(-120.0_dp*vol*5.2d-4 * texp))
               !>@note
               !> Graupel tuning parameter: In this table, if the frozen raindrop mass is >= xm0g,
-              !> initialization to graupel occurs. 
+              !> initialization to graupel occurs.
               !>@endnote
               if (massr(n2) < xm0g) then
                 sumn1 = sumn1 + prob*n_r

@@ -10,7 +10,7 @@ module module_mp_tempo_params
   use ccpp_kind_types, only : wp => kind_phys, sp => kind_phys
 #else
   use machine, only: wp => kind_phys, sp => kind_sngl_prec, dp => kind_dbl_prec
-#endif 
+#endif
   use iso_fortran_env, only : real32, real64 ! for machine-independent lookup table precisions
 
   implicit none
@@ -25,7 +25,7 @@ module module_mp_tempo_params
 
   ! parameters that can be changed ------------------------------------------------------------------------
   integer, parameter :: idx_bg1 = 6 !! index from rho_g when hail_aware = false: density = 500 \(kg\, m^{-3}\)
- 
+
     !> @note
     !> av_r is the rain fallspeed power-law coefficient
     !>
@@ -33,7 +33,7 @@ module module_mp_tempo_params
     !>
     !> \[ v =(a_{v}D^{b_{v}})\exp\left(-f_{v}D\right), \textrm{where}\,fv = 0\, \textrm{for graupel/ice} \]
     !>
-    !> and coefficients are from from [Ferrier (1994)](https://doi.org/10.1175/1520-0469(1994)051<0249:ADMMPF>2.0.CO;2) for rain and 
+    !> and coefficients are from from [Ferrier (1994)](https://doi.org/10.1175/1520-0469(1994)051<0249:ADMMPF>2.0.CO;2) for rain and
     !> [Thompson et al. (2008)](https://doi.org/10.1175/2008MWR2387.1) for ice, snow, and graupel
     !> @endnote
   real(wp), parameter :: av_r = 4854._wp
@@ -61,7 +61,7 @@ module module_mp_tempo_params
     !> [Field et al. (2005)](https://doi.org/10.1256/qj.04.134)
     !> and others assume a spherical form
     !> @endnote
-  real(wp), parameter :: am_s = 0.069_wp 
+  real(wp), parameter :: am_s = 0.069_wp
   real(wp), parameter :: bm_s = 2.0_wp !! snow mass power-law coefficient
   real(wp), parameter :: bm_g = 3.0_wp !! graupel mass power-law coefficient
   real(wp), parameter :: bm_i = 3.0_wp !! ice mass power-law coefficient
@@ -85,7 +85,7 @@ module module_mp_tempo_params
     !> \[ n\left(D\right) = n_{0} D^{\mu}\exp(-\lambda D) \]
     !> \[ \textrm{where}\\ \mu = 0 \\ \textrm{is exponential} \]
     !> @endnote
-  real(wp), parameter :: mu_r = 0.0_wp 
+  real(wp), parameter :: mu_r = 0.0_wp
   real(wp), parameter :: mu_s = 0.6357_wp !! shape parameter for snow
   real(wp), parameter :: mu_g = 0.0_wp !! shape parameter for graupel
   real(wp), parameter :: mu_i = 0.0_wp !! shape parameter for cloud ice
@@ -132,7 +132,7 @@ module module_mp_tempo_params
   integer, parameter :: nrhg1 = 1 !! graupel density array size when hail_aware = false
 
   real(wp), parameter :: min_qv = 1.e-10_wp !! minimum value of water vapor mixing ratio \([kg\, kg^{-1}]\)
-  real(wp), parameter :: r1 = 1.e-12_wp !! minimum hydrometeor mass \([kg\, m^{-3}]\) 
+  real(wp), parameter :: r1 = 1.e-12_wp !! minimum hydrometeor mass \([kg\, m^{-3}]\)
   real(wp), parameter :: r2 = 1.e-6_wp !! minimum hydrometeor number \([kg\, m^{-3}]\)
   real(wp), parameter :: low_limit_mass_for_precip = 1.e-9_wp !! minimum hydrometor mass needed in the lowest-model level for precipitation
   real(wp), parameter :: eps = 1.e-15_wp !! small non-zero number
@@ -165,7 +165,7 @@ module module_mp_tempo_params
   real(wp), parameter :: kap1 = 17.46_wp !! snow parameter from [Field et al. (2005)](https://doi.org/10.1256/qj.04.134)
   real(wp), parameter :: lam0 = 20.78_wp !! snow parameter from [Field et al. (2005)](https://doi.org/10.1256/qj.04.134)
   real(wp), parameter :: lam1 = 3.29_wp !! snow parameter from [Field et al. (2005)](https://doi.org/10.1256/qj.04.134)
-  
+
   ! lookup table dimensions
   integer, parameter :: nbins = 100 !! lookup table dimension (number of bins)
   integer, parameter :: nbc = nbins !! lookup table dimension for cloud water
@@ -375,7 +375,7 @@ module module_mp_tempo_params
   real(table_dp), allocatable, dimension(:,:,:,:) :: tpi_qcfz, tni_qcfz !! cloud droplet freezing data arrays
   real(table_dp), allocatable, dimension(:,:,:,:) :: tpi_qrfz, tpg_qrfz, tni_qrfz, tnr_qrfz !! rain freezing data arrays
   real(dp), allocatable, dimension(:,:) :: tps_iaus, tni_iaus, tpi_ide !! cloud ice depositional growth and conversion to snow data array
-    
+
   ! -------------------------------------------------------------------------------------------------------
   ! -------------------------------------------------------------------------------------------------------
   contains
@@ -383,7 +383,7 @@ module module_mp_tempo_params
   subroutine get_version(version, verbose_flag)
     !! returns the tempo version string from the README.md file
     !! or returns empty string if not found
-  
+
     character(len=*), intent(inout) :: version
     logical, intent(in) :: verbose_flag
     character(len=100) :: first_line, filename
@@ -397,7 +397,7 @@ module module_mp_tempo_params
       ! write(*,'(A)') 'Unable to determine TEMPO Microphysics Version'
       return
     endif
-  
+
     open(newunit=io_unit, file=filename, status='old', action='read')
     read(io_unit, '(A)') first_line
     close(io_unit)
@@ -428,7 +428,7 @@ module module_mp_tempo_params
 
   subroutine initialize_parameters()
     !! initialize tempo parameters and variables
-    
+
     integer :: m, n
 
     ! pi could be set by a host model, thus these parameters need to be calculated here
@@ -608,7 +608,7 @@ module module_mp_tempo_params
     ! melting of graupel
     t1_qg_me = pi * 4._wp * c_cube * olfus * 0.86_wp * cgg(10,1)
   end subroutine initialize_parameters
-    
+
 
   subroutine initialize_bins_for_tables()
     !! initialize log-spaced bins of hydrometer quantities used for lookup tables
@@ -663,7 +663,7 @@ module module_mp_tempo_params
 
     real(dp), parameter :: lowbin = 500.e-6_dp
     real(dp), parameter :: highbin = 0.075_dp
-  
+
     if (.not. allocated(hbins)) allocate(hbins(nhbins), source=0._dp)
     if (.not. allocated(dhbins)) allocate(dhbins(nhbins), source=0._dp)
     call create_bins(numbins=nhbins, lowbin=lowbin, highbin=highbin, &
@@ -677,7 +677,7 @@ module module_mp_tempo_params
     real(dp), parameter :: lowbin = 100.e-6_dp
     real(dp), parameter :: s_highbin = 0.02_dp
     real(dp), parameter :: g_highbin = 0.05_dp
-  
+
     if (.not. allocated(sbins_radar)) allocate(sbins_radar(radar_bins), source=0._dp)
     if (.not. allocated(dsbins_radar)) allocate(dsbins_radar(radar_bins), source=0._dp)
     ! bins of snow (from 100 microns up to 2 cm)
@@ -694,16 +694,16 @@ module module_mp_tempo_params
 
   subroutine create_bins(numbins, lowbin, highbin, bins, deltabins)
     !! calculates log-spaced bins of hydrometer sizes to simplify calculations later
-  
+
     integer, intent(in) :: numbins
     real(dp), intent(in) :: lowbin, highbin
 
     real(dp), dimension(:), intent(out) :: bins
     real(dp), dimension(:), intent(out), optional :: deltabins
-    
+
     integer :: n
     real(dp), dimension(numbins+1) :: xdx
-  
+
     xdx(1) = lowbin
     xdx(numbins+1) = highbin
     do  n = 2, numbins
@@ -744,7 +744,7 @@ module module_mp_tempo_params
     if (present(table_size)) then
       table_size = (table_dp * 2 * (ntb_c*nbc*ntb_t1*ntb_in)) + &
         (table_dp * 4 * (ntb_r*ntb_r1*ntb_t1*ntb_in))
-    endif 
+    endif
   end subroutine initialize_arrays_freezewater
 
 
@@ -772,7 +772,7 @@ module module_mp_tempo_params
     ! table size is precision * entries * dimensions
     if (present(table_size)) then
       table_size = table_dp * 12 * (ntb_s*ntb_t*ntb_r1*ntb_r)
-    endif 
+    endif
   end subroutine initialize_arrays_qr_acr_qs
 
 
@@ -791,10 +791,10 @@ module module_mp_tempo_params
     if (.not. allocated(tnr_racg)) allocate(tnr_racg(ntb_g1,ntb_g,nrhg,ntb_r1,ntb_r), source=0._table_dp)
     if (.not. allocated(tnr_gacr)) allocate(tnr_gacr(ntb_g1,ntb_g,nrhg,ntb_r1,ntb_r), source=0._table_dp)
 
-    ! table size is precision * entries * dimensions 
+    ! table size is precision * entries * dimensions
     if (present(table_size)) then
       table_size = table_dp * 5 * (ntb_g1*ntb_g*nrhg*ntb_r1*ntb_r)
-    endif 
+    endif
   end subroutine initialize_arrays_qr_acr_qg
 
 
@@ -826,7 +826,7 @@ module module_mp_tempo_params
       if (.not. allocated(tnc_wev)) allocate(tnc_wev(nbc,ntb_c,nbc), source=0._dp)
   end subroutine initialize_arrays_drop_evap
 
-  
+
   subroutine initialize_array_efsw()
     !! initializes the collision efficiency data array for snow collecting cloud water
     !! @warning
@@ -859,4 +859,3 @@ module module_mp_tempo_params
   end subroutine initialize_arrays_qi_aut_qs
 
 end module module_mp_tempo_params
-

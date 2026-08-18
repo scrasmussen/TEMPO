@@ -19,13 +19,13 @@ module module_mp_tempo_main
   !! happens between the effective radius calcuation and call to radiation
   public :: cloud_check_and_update, ice_check_and_update, snow_check_and_update
 
-  
+
 #ifdef unit_testing
   public :: get_cloud_table_index, get_snow_table_index, &
     get_temperature_table_index, get_rain_table_index, &
     get_graupel_table_index, get_ice_table_index
 #endif
- 
+
   type :: ty_tempo_main_diags
     real(wp) :: rain_precip
     real(wp) :: cloud_precip
@@ -116,7 +116,7 @@ module module_mp_tempo_main
     real(wp), dimension(:), intent(in), optional :: qiten_bl1d !! cloud ice mixing ratio from boundary layer scheme
     real(wp), dimension(:), intent(in), optional :: thten_lwrad1d !! potential temperature tendency from longwave radiation scheme
     real(wp), dimension(:), intent(in), optional :: thten_swrad1d !! potential temperature tendency from shortwave radiation scheme
-  
+
     real(wp), dimension(kts:kte) :: tten, qvten, qcten, qiten, qrten, qsten, &
       qgten, qbten, niten, nrten, ncten, ngten, nwfaten, nifaten !! tendencies
 
@@ -129,14 +129,14 @@ module module_mp_tempo_main
     real(wp), dimension(kts:kte) :: qvs, qvsi, delqvs !! thermodynamic variables
     real(wp), dimension(kts:kte) :: satw, sati, ssatw, ssati !! thermodynamic variables
     real(wp), dimension(kts:kte) :: diffu, visco, vsc2, tcond, lvap, ocp, lvt2 !! thermodynamic variables
- 
+
     real(wp), dimension(kts:kte) :: rc, ri, rr, rs, rg, rb !! local microphysical variables
     real(wp), dimension(kts:kte) :: ni, nr, nc, ng, nwfa, nifa !! local microphysics variables
 
     real(dp), dimension(kts:kte) :: ilamc, ilami, ilamr, ilamg !! inverse lambda
     real(wp), dimension(kts:kte) :: mvd_r, mvd_c, mvd_g !! median volume diameter
     real(dp), dimension(kts:kte) :: smob, smo2, smo1, smo0, smoc, smoe, smof, smog, ns, smoz !! snow moments
-    
+
     real(wp), dimension(kts:kte) :: xrx, xnx !! temporary arrays
     real(wp), dimension(:), allocatable :: xncx, xngx, xqbx, ncsave !! temporary arrays
 
@@ -146,7 +146,7 @@ module module_mp_tempo_main
     real(wp) :: semi_sedi_factor !! semi-lagrangian sedimentation factor
 
     real(dp), target, dimension(kts:kte, 74) :: tend_work !! array to store tendencies
-    
+
     ! local variables
     real(wp) :: tempc, tc0, odt
     logical :: do_micro, supersaturated, local_first_step
@@ -267,7 +267,7 @@ module module_mp_tempo_main
 
     ! zero out all mp tendencies
     tend_work = 0._dp
-    
+
     ! zero tendencies
     do k = 1, nz
       tten(k) = 0._wp
@@ -316,7 +316,7 @@ module module_mp_tempo_main
     tempo_main_diags%snow_liquid_equiv_precip = 0._wp
     tempo_main_diags%graupel_liquid_equiv_precip = 0._wp
     tempo_main_diags%frz_rain_precip = 0._wp
-  
+
     ! initialization -----------------------------------------------------------------------------
     do k = 1, nz
       temp(k) = t1d(k)
@@ -332,22 +332,22 @@ module module_mp_tempo_main
     else
       call init_water_friendly_aerosols(dz1d, nwfa)
     endif
-    
+
     if (present(nifa1d)) then
       if (local_first_step) then
         if (sum(nifa1d) < eps) call init_ice_friendly_aerosols(dz1d, nifa)
       endif
     else
-      call init_ice_friendly_aerosols(dz1d, nifa)    
+      call init_ice_friendly_aerosols(dz1d, nifa)
     endif
 
     call aerosol_check_and_update(rho=rho, nwfa1d=nwfa1d, nifa1d=nifa1d, &
       nwfa=nwfa, nifa=nifa, nwfaten=nwfaten, nifaten=nifaten, dt=dt)
 
     call rain_check_and_update(rho, l_qr, qr1d, nr1d, rr, nr, qrten, nrten, ilamr, mvd_r, dt, odt)
-  
+
     call ice_check_and_update(rho, l_qi, qi1d, ni1d, ri, ni, qiten, niten, ilami, dt, odt)
-  
+
     call snow_check_and_update(rho, l_qs, qs1d, rs, qsten, dt, odt)
     ! snow moments
     do k = 1, nz
@@ -357,7 +357,7 @@ module module_mp_tempo_main
           smob=smob(k), smoc=smoc(k), ns=ns(k), &
           smo0=smo0(k), smo1=smo1(k), smo2=smo2(k), &
           smoe=smoe(k), smof=smof(k), smog=smog(k))
-      endif 
+      endif
     enddo
 
     ! set one-moment cloud number concentration
@@ -388,9 +388,9 @@ module module_mp_tempo_main
       if (present(ng1d) .and. present(qb1d)) then
         if (sum(qg1d) > r1 .and. sum(ng1d) < eps .and. sum(qb1d) < eps) then
           call graupel_init(rho, qg1d, ng1d, qb1d)
-        endif 
+        endif
       endif
-    endif 
+    endif
     call graupel_check_and_update(rho=rho, l_qg=l_qg, qg1d=qg1d, ng1d=ng1d, &
       qb1d=qb1d, rg=rg, ng=ng, rb=rb, idx=idx_bg, qgten=qgten, ngten=ngten, &
       qbten=qbten, ilamg=ilamg, mvd_g=mvd_g, dt=dt, odt=odt)
@@ -420,15 +420,15 @@ module module_mp_tempo_main
     ! main microphysical processes ---------------------------------------------------------------
     if (.not. tempo_cfgs%turn_off_micro_flag) then
       call warm_rain(rhof, l_qc, rc, nc, ilamc, mvd_c, l_qr, rr, nr, mvd_r, tend, odt)
-    endif 
+    endif
     if (.not. tempo_cfgs%turn_off_micro_flag) then
       call rain_snow_rain_graupel(temp, l_qr, rr, nr, ilamr, l_qs, rs, &
         l_qg, rg, ng, ilamg, idx_bg, tend, odt)
-    endif 
+    endif
     if (.not. tempo_cfgs%turn_off_micro_flag) then
       call ice_nucleation(temp, rho, w1d, qv, qvsi, ssati, ssatw, &
         nwfa1d, nifa1d, nwfa, nifa, ni, smo0, rc, nc, rr, nr, ilamr, tend, dt, odt)
-    endif 
+    endif
     if (.not. tempo_cfgs%turn_off_micro_flag) then
       call ice_processes(rhof, rhof2, rho, w1d, temp, qv, qvsi, tcond, diffu, &
         vsc2, ssati, l_qi, ri, ni, ilami, l_qs, rs, smoe, smof, smo1, rr, nr, &
@@ -437,7 +437,7 @@ module module_mp_tempo_main
     if (.not. tempo_cfgs%turn_off_micro_flag) then
       call riming(temp, rhof, visco, l_qc, rc, nc, ilamc, mvd_c, l_qs, rs, &
         smo0, smob, smoc, smoe, vtboost, l_qg, rg, ng, ilamg, idx_bg, tend, odt)
-    endif 
+    endif
     if (.not. tempo_cfgs%turn_off_micro_flag) then
       call melting(rhof2, rho, temp, qvsi, tcond, diffu, vsc2, ssati, delqvs, &
         l_qs, rs, smof, smo0, smo1, l_qg, rg, ng, ilamg, idx_bg, tend, dt, odt)
@@ -447,7 +447,7 @@ module module_mp_tempo_main
         call aerosol_scavenging(temp, rho, rhof, visco, nwfa, nifa, l_qr, nr, ilamr, &
           mvd_r, l_qs, rs, smob, smoc, smoe, l_qg, rg, ng, ilamg, idx_bg, tend, odt)
       endif
-    endif 
+    endif
 
     ! check and sum tendencies -------------------------------------------------------------------
     call check_over_depletion(rho, temp, qvsi, qv, l_qc, rc, l_qi, ri, &
@@ -465,8 +465,8 @@ module module_mp_tempo_main
       nwfaten(k) = nwfaten(k) - (tend%pna_rca(k) + tend%pna_sca(k) + tend%pna_gca(k) + &
         tend%pni_iha(k)) / rho(k)
       nifaten(k) = nifaten(k) - (tend%pnd_rcd(k) + tend%pnd_scd(k) + tend%pnd_gcd(k)) / rho(k)
-    enddo 
-    
+    enddo
+
     ! only updates nwfa, nifa
     call aerosol_check_and_update(rho=rho, nwfa1d=nwfa1d, nifa1d=nifa1d, &
       nwfa=nwfa, nifa=nifa, nwfaten=nwfaten, nifaten=nifaten, dt=dt)
@@ -476,7 +476,7 @@ module module_mp_tempo_main
     if (present(nc1d)) then
       if (.not. allocated(xncx)) allocate(xncx(nz), source=0._wp)
       xncx = nc1d
-    endif 
+    endif
     call cloud_check_and_update(rho=rho, l_qc=l_qc, qc1d=xrx, nc1d=xncx, &
       ncsave=ncsave, rc=rc, nc=nc, qcten=qcten, ncten=ncten, ilamc=ilamc, mvd_c=mvd_c, &
       dt=dt, odt=odt)
@@ -507,7 +507,7 @@ module module_mp_tempo_main
         call snow_moments(rs=rs(k), tc=tc0, &
           smob=smob(k), smoc=smoc(k), &
           smo2=smo2(k))
-      endif 
+      endif
     enddo
 
     xrx = qg1d
@@ -516,7 +516,7 @@ module module_mp_tempo_main
       if (.not. allocated(xqbx)) allocate(xqbx(nz), source=0._wp)
       xngx = ng1d
       xqbx = qb1d
-    endif 
+    endif
     call graupel_check_and_update(rho=rho, l_qg=l_qg, qg1d=xrx, ng1d=xngx, &
       qb1d=xqbx, rg=rg, ng=ng, rb=rb, idx=idx_bg, qgten=qgten, ngten=ngten, &
       qbten=qbten, ilamg=ilamg, mvd_g=mvd_g, dt=dt, odt=odt)
@@ -537,13 +537,13 @@ module module_mp_tempo_main
         ncten(k) = ncten(k) + tend%pnc_wcd(k)
         nwfaten(k) = nwfaten(k) - tend%pnc_wcd(k)
         tten(k) = tten(k) + lvap(k)*ocp(k)*tend%prw_vcd(k)
-      enddo 
+      enddo
 
       xrx = qc1d
       if (present(nc1d)) then
         if (.not. allocated(xncx)) allocate(xncx(nz), source=0._wp)
         xncx = nc1d
-      endif 
+      endif
       call cloud_check_and_update(rho=rho, l_qc=l_qc, qc1d=xrx, nc1d=xncx, &
         ncsave=ncsave, rc=rc, nc=nc, qcten=qcten, ncten=ncten, ilamc=ilamc, mvd_c=mvd_c, &
         dt=dt, odt=odt)
@@ -552,12 +552,12 @@ module module_mp_tempo_main
         qv(k) = max(min_qv, qv1d(k) + qvten(k)*dt)
         temp(k) = t1d(k) + tten(k)*dt
         rho(k) = roverrv*pres(k)/(rdry*temp(k)*(qv(k)+roverrv))
-      enddo 
-      
+      enddo
+
       call thermo_vars(qv, temp, pres, rho, rhof, rhof2, qvs, delqvs, qvsi, &
       satw, sati, ssatw, ssati, diffu, visco, vsc2, ocp, lvap, tcond, lvt2, &
       supersaturated)
-    endif 
+    endif
 
     ! rain evaporation
     if (.not. tempo_cfgs%turn_off_micro_flag) then
@@ -580,15 +580,15 @@ module module_mp_tempo_main
         qv(k) = max(min_qv, qv1d(k) + qvten(k)*dt)
         temp(k) = t1d(k) + tten(k)*dt
         rho(k) = roverrv*pres(k)/(rdry*temp(k)*(qv(k)+roverrv))
-      enddo 
-        
+      enddo
+
       call thermo_vars(qv, temp, pres, rho, rhof, rhof2, qvs, delqvs, qvsi, &
         satw, sati, ssatw, ssati, diffu, visco, vsc2, ocp, lvap, tcond, lvt2, &
         supersaturated)
-    endif 
+    endif
 
     ! sedimentation ------------------------------------------------------------------------------
-    
+
     ! rain
     ktop_sedi = 1
     substeps_sedi = 1
@@ -608,10 +608,10 @@ module module_mp_tempo_main
           vtnr = 0._wp
           xrx = qr1d
           xnx = nr1d
-          call rain_check_and_update(rho, l_qr, xrx, xnx, rr, nr, qrten, nrten, ilamr, mvd_r, dt, odt) 
+          call rain_check_and_update(rho, l_qr, xrx, xnx, rr, nr, qrten, nrten, ilamr, mvd_r, dt, odt)
           call rain_fallspeed(rhof=rhof, l_qr=l_qr, rr=rr, ilamr=ilamr, dz1d=dz1d, &
             vt=vtrr, vtn=vtnr, dt=dt)
-        enddo 
+        enddo
       else
         do n = 1, substeps_sedi
           call sedimentation(xr=rr, vt=vtrr, dz1d=dz1d, rho=rho, xten=qrten, limit=r1, &
@@ -626,7 +626,7 @@ module module_mp_tempo_main
           ! call rain_fallspeed(rhof=rhof, l_qr=l_qr, rr=rr, ilamr=ilamr, dz1d=dz1d, &
           !   vt=vtrr, vtn=vtnr, dt=dt)
         enddo
-      endif 
+      endif
     endif
 
     ! graupel
@@ -638,7 +638,7 @@ module module_mp_tempo_main
         l_qg=l_qg, rg=rg, rb=rb, qb1d=qb1d, idx=idx_bg, ilamg=ilamg, dz1d=dz1d, &
         vt=vtrg, vtn=vtng, substeps_sedi=substeps_sedi, ktop_sedi=ktop_sedi, dt=dt)
 
-      if (tempo_cfgs%semi_sedi_flag) then 
+      if (tempo_cfgs%semi_sedi_flag) then
         substeps_sedi = max(int(substeps_sedi/semi_sedi_factor) + 1, 1)
         do n = 1, substeps_sedi
           call semilagrangian_sedimentation(dz1d=dz1d, rho=rho, xr=rg, xten=qgten, &
@@ -656,14 +656,14 @@ module module_mp_tempo_main
             if (.not. allocated(xqbx)) allocate(xqbx(nz), source=0._wp)
             xngx = ng1d
             xqbx = qb1d
-          endif 
+          endif
           call graupel_check_and_update(rho=rho, l_qg=l_qg, qg1d=xrx, ng1d=xngx, &
             qb1d=xqbx, rg=rg, ng=ng, rb=rb, idx=idx_bg, qgten=qgten, ngten=ngten, &
             qbten=qbten, ilamg=ilamg, mvd_g=mvd_g, dt=dt, odt=odt)
           call graupel_fallspeed(rhof=rhof, rho=rho, visco=visco, &
             l_qg=l_qg, rg=rg, rb=rb, qb1d=qb1d, idx=idx_bg, ilamg=ilamg, dz1d=dz1d, &
             vt=vtrg, vtn=vtng, dt=dt)
-        enddo 
+        enddo
       else
         do n = 1, substeps_sedi
           call sedimentation(xr=rg, vt=vtrg, dz1d=dz1d, rho=rho, xten=qgten, limit=r1, &
@@ -680,7 +680,7 @@ module module_mp_tempo_main
           !   if (.not. allocated(xqbx)) allocate(xqbx(nz), source=0._wp)
           !   xngx = ng1d
           !   xqbx = qb1d
-          ! endif 
+          ! endif
           ! call graupel_check_and_update(rho=rho, l_qg=l_qg, qg1d=xrx, ng1d=xngx, &
           !   qb1d=xqbx, rg=rg, ng=ng, rb=rb, idx=idx_bg, qgten=qgten, ngten=ngten, &
           !   qbten=qbten, ilamg=ilamg, mvd_g=mvd_g, dt=dt, odt=odt)
@@ -688,7 +688,7 @@ module module_mp_tempo_main
           !   l_qg=l_qg, rg=rg, rb=rb, qb1d=qb1d, idx=idx_bg, ilamg=ilamg, dz1d=dz1d, &
           !   vt=vtrg, vtn=vtng, dt=dt)
         enddo
-      endif 
+      endif
     endif
 
     ! snow
@@ -701,7 +701,7 @@ module module_mp_tempo_main
         call sedimentation(xr=rs, vt=vtrs, dz1d=dz1d, rho=rho, xten=qsten, limit=r1, &
         steps=substeps_sedi, ktop_sedi=ktop_sedi, precip=tempo_main_diags%snow_liquid_equiv_precip, dt=dt)
       enddo
-    endif 
+    endif
 
     ! ice
     ktop_sedi = 1
@@ -713,7 +713,7 @@ module module_mp_tempo_main
         steps=substeps_sedi, ktop_sedi=ktop_sedi, precip=tempo_main_diags%ice_liquid_equiv_precip, dt=dt)
       call sedimentation(xr=ni, vt=vtni, dz1d=dz1d, rho=rho, xten=niten, limit=r2, &
         steps=substeps_sedi, ktop_sedi=ktop_sedi, dt=dt)
-    endif 
+    endif
 
     ! cloud
     ktop_sedi = 1
@@ -724,7 +724,7 @@ module module_mp_tempo_main
         steps=substeps_sedi, ktop_sedi=ktop_sedi, precip=tempo_main_diags%cloud_precip, dt=dt)
       call sedimentation(xr=nc, vt=vtnc, dz1d=dz1d, rho=rho, xten=ncten, limit=r2, &
         steps=substeps_sedi, ktop_sedi=ktop_sedi, dt=dt)
-    endif 
+    endif
 
     ! after sedimentation freeze all cloud water below hgfrz temperature
     ! and melt all cloud ice above freezing
@@ -732,7 +732,7 @@ module module_mp_tempo_main
       call freeze_cloud_melt_ice(temp=temp, rho=rho, ocp=ocp, lvap=lvap, &
         qi1d=qi1d, ni1d=ni1d, qiten=qiten, niten=niten, qc1d=qc1d, nc1d=nc1d, &
         qcten=qcten, ncten=ncten, tten=tten, ncsave=ncsave, dt=dt, odt=odt)
-    endif 
+    endif
 
     ! final update -------------------------------------------------------------------------------
     do k = 1, nz
@@ -741,20 +741,20 @@ module module_mp_tempo_main
       rho(k) = roverrv*pres(k)/(rdry*temp(k)*(qv(k)+roverrv))
       if (present(nwfa1d)) then
         nwfa1d(k) = max(nwfa_default, min(aero_max, (nwfa1d(k)+nwfaten(k)*dt)))
-      endif 
+      endif
       if (present(nifa1d)) then
         nifa1d(k) = max(nifa_default, min(aero_max, (nifa1d(k)+nifaten(k)*dt)))
-      endif 
+      endif
     enddo
-    
+
     call cloud_check_and_update(rho=rho, l_qc=l_qc, qc1d=qc1d, nc1d=nc1d, &
       ncsave=ncsave, rc=rc, nc=nc, qcten=qcten, ncten=ncten, ilamc=ilamc, mvd_c=mvd_c, &
       dt=dt, odt=odt)
 
     call rain_check_and_update(rho, l_qr, qr1d, nr1d, rr, nr, qrten, nrten, ilamr, mvd_r, dt, odt)
-    
+
     call ice_check_and_update(rho, l_qi, qi1d, ni1d, ri, ni, qiten, niten, ilami, dt, odt)
-    
+
     call snow_check_and_update(rho, l_qs, qs1d, rs, qsten, dt, odt)
     ! snow moments
     do k = 1, nz
@@ -773,9 +773,9 @@ module module_mp_tempo_main
         call snow_moments(rs=rs(k), tc=tc0, &
           smob=smob(k), smoc=smoc(k), &
           smo2=smo2(k), smoz=smoz(k))
-      endif 
+      endif
     enddo
-  
+
     call graupel_check_and_update(rho=rho, l_qg=l_qg, qg1d=qg1d, ng1d=ng1d, &
       qb1d=qb1d, rg=rg, ng=ng, rb=rb, idx=idx_bg, qgten=qgten, ngten=ngten, &
       qbten=qbten, ilamg=ilamg, mvd_g=mvd_g, dt=dt, odt=odt)
@@ -795,17 +795,17 @@ module module_mp_tempo_main
 
     if (tempo_cfgs%cloud_number_mixing_ratio_flag) then
       allocate(tempo_main_diags%cloud_number_mixing_ratio(nz), source=nc*rho)
-    endif 
+    endif
 
     ! median volume diameter of rain and graupel
     if (tempo_cfgs%rain_med_vol_diam_flag) then
       allocate(tempo_main_diags%rain_med_vol_diam(nz), source=0._wp)
       tempo_main_diags%rain_med_vol_diam = mvd_r
-    endif 
+    endif
     if (tempo_cfgs%graupel_med_vol_diam_flag) then
       allocate(tempo_main_diags%graupel_med_vol_diam(nz), source=0._wp)
       tempo_main_diags%graupel_med_vol_diam = mvd_g
-    endif 
+    endif
 
     ! max hail diameter
     if (tempo_cfgs%max_hail_diameter_flag) then
@@ -821,7 +821,7 @@ module module_mp_tempo_main
         temp, l_qr, rr, nr, ilamr, &
         l_qs, rs, smoc, smob, smoz, l_qg, rg, ng, idx_bg, ilamg, &
         tempo_main_diags%refl10cm)
-    endif 
+    endif
 
     ! effective radii
     if ((tempo_cfgs%re_cloud_flag) .and. (tempo_cfgs%re_ice_flag) .and. (tempo_cfgs%re_snow_flag)) then
@@ -829,28 +829,28 @@ module module_mp_tempo_main
       allocate(tempo_main_diags%re_ice(nz), source=0._wp)
       allocate(tempo_main_diags%re_snow(nz), source=0._wp)
 
-      ! this next code block optionally adds pbl clouds to resolved clouds 
+      ! this next code block optionally adds pbl clouds to resolved clouds
       ! for the effective radius calculation
-      ! thus qc -> qc + qc_bl, a new value of nc is predicted with ML, 
+      ! thus qc -> qc + qc_bl, a new value of nc is predicted with ML,
       ! and then ilamc is updated along with rc and nc before re is calculated
       ! please output any cloud diagnostics before this calculation
-      ! because rc, nc, ilamc, and mvd_c will include contributions from 
+      ! because rc, nc, ilamc, and mvd_c will include contributions from
       ! resolved and explicit clouds and qcten and ncten are zeroed
       if (present(qc_bl1d) .and. present(qcfrac_bl1d)) then
         xrx = qc1d
         if (.not. allocated(xncx)) allocate(xncx(nz), source=0._wp)
         xncx = nc1d
         do k = 1, nz
-          if ((xrx(k) <= r1) .and. & 
+          if ((xrx(k) <= r1) .and. &
             (qc_bl1d(k) > 1.e-9_wp) .and. (qcfrac_bl1d(k) > 0._wp)) then
             xrx(k) = xrx(k) + qc_bl1d(k) / qcfrac_bl1d(k) ! use in-cloud PBL mass
-          endif 
-        enddo 
+          endif
+        enddo
         where(xrx <= 1.e-12_wp) xrx = 0._wp
         ! ml prediction
         call get_cloud_number(xrx, qr1d, qi1d, qs1d, pres, temp, w1d, xncx)
-      
-        ! xrx and xncx have been updated to include pbl contribution -> update ilamc and nc 
+
+        ! xrx and xncx have been updated to include pbl contribution -> update ilamc and nc
         ! for effective radius calculation
         qcten = 0._wp
         ncten = 0._wp
@@ -878,13 +878,13 @@ module module_mp_tempo_main
     do k = 1, nz
       if (present(nwfa1d)) then
         nwfa(k) = (nwfa1d(k)+nwfaten(k)*dt)*rho(k)
-      endif 
+      endif
       if (present(nifa1d)) then
         nifa(k) = (nifa1d(k)+nifaten(k)*dt)*rho(k)
       endif
       nwfa(k) = max(nwfa_default*rho(k), min(aero_max*rho(k), nwfa(k)))
       nifa(k) = max(nifa_default*rho(k), min(aero_max*rho(k), nifa(k)))
-    enddo 
+    enddo
   end subroutine aerosol_check_and_update
 
 
@@ -917,17 +917,17 @@ module module_mp_tempo_main
         ! update number
         if (present(nc1d)) then
           nc(k) = max(nt_c_min, (nc1d(k)+ncten(k)*dt)*rho(k))
-          
+
           ! number check
           if (nc(k) <= nt_c_min) then
             hit_limit = .true.
             nc(k) = nt_c_min
-          endif 
+          endif
           if (nc(k) > nt_c_max) then
             hit_limit = .true.
             nc(k) = nt_c_max
-          endif 
-        
+          endif
+
           ! size check
           nu_c = get_nuc(nc(k))
           lamc = (nc(k)*am_r*ccg(2,nu_c)*ocg1(nu_c)/rc(k))**obmr
@@ -967,7 +967,7 @@ module module_mp_tempo_main
         if (present(nc1d)) then
           ncten(k) = -nc1d(k) * odt
           nc1d(k) = 0.0_wp
-        endif 
+        endif
       endif
     enddo
   end subroutine cloud_check_and_update
@@ -1008,7 +1008,7 @@ module module_mp_tempo_main
           lamr = (3.0_dp + mu_r + 0.672_dp) / mvd_r(k)
           nr(k) = crg(2)*org3*rr(k)*lamr**bm_r / am_r
         endif
-        
+
         ! size check
         lamr = (am_r*crg(3)*org2*nr(k)/rr(k))**obmr
         mvd_r(k) = (3.0_wp + mu_r + 0.672_wp) / lamr
@@ -1058,7 +1058,7 @@ module module_mp_tempo_main
     logical :: hit_limit
 
     nz = size(qi1d)
-    do k = 1, nz 
+    do k = 1, nz
       hit_limit = .false.
       if (qi1d(k)+qiten(k)*dt > r1) then
         l_qi(k) = .true.
@@ -1068,7 +1068,7 @@ module module_mp_tempo_main
 
         !update number
         ni(k) = max(r2, (ni1d(k)+niten(k)*dt)*rho(k))
-    
+
         ! check number
         if (ni(k) <= r2) then
           hit_limit = .true.
@@ -1088,7 +1088,7 @@ module module_mp_tempo_main
           lami = cie(2)/d0s
           ni(k) = cig(1)*oig2*ri(k)/am_i*lami**bm_i
         endif
-        
+
         if (hit_limit) niten(k) = (ni(k)/rho(k) - ni1d(k))*odt
         ni1d(k) = max(r2/rho(k), &
           min(real(cig(1)*oig2*qi1d(k)/am_i*lami**bm_i, kind=wp), max_ni/rho(k)))
@@ -1130,7 +1130,7 @@ module module_mp_tempo_main
         qsten(k) = -qs1d(k) * odt
         qs1d(k) = 0.0_wp
       endif
-    enddo 
+    enddo
   end subroutine snow_check_and_update
 
 
@@ -1141,7 +1141,7 @@ module module_mp_tempo_main
       am_g, bm_g, ogg3, cgg, ogg2, obmg, d0r, idx_bg1, gonv_max, &
       gonv_min, oge1, ogg1, d0g, meters3_to_liters
 
-    real(wp), intent(in) :: dt, odt    
+    real(wp), intent(in) :: dt, odt
     real(wp), dimension(:), intent(in) :: rho
     real(wp), dimension(:), intent(inout) :: qg1d, qgten, rg, ng, rb, ngten, qbten
     real(wp), dimension(:), intent(inout), optional :: ng1d, qb1d
@@ -1225,9 +1225,9 @@ module module_mp_tempo_main
           qbten(k) = -qb1d(k) * odt
           ng1d(k) = 0.0_wp
           qb1d(k) = 0.0_wp
-        endif 
+        endif
       endif
-    enddo 
+    enddo
   end subroutine graupel_check_and_update
 
 
@@ -1256,7 +1256,7 @@ module module_mp_tempo_main
         ng1d(k) = ng/rho(k)
         qb1d(k) = rb/rho(k)
       endif
-    enddo 
+    enddo
   end subroutine graupel_init
 
 
@@ -1357,7 +1357,7 @@ module module_mp_tempo_main
           tend%prg_scw(k) = tend%prg_scw(k) * ratio
           tend%prg_gcw(k) = tend%prg_gcw(k) * ratio
         endif
-      endif 
+      endif
 
       ! losses to cloud ice include sublimation; conversion to snow;
       ! collection by snow and rain
@@ -1371,7 +1371,7 @@ module module_mp_tempo_main
           tend%prs_sci(k) = tend%prs_sci(k) * ratio
           tend%pri_rci(k) = tend%pri_rci(k) * ratio
         endif
-      endif 
+      endif
 
       ! losses to rain include freezing; collection by ice, snow, and graupel
       ! resulting in freezing
@@ -1390,12 +1390,12 @@ module module_mp_tempo_main
         endif
       endif
 
-      ! losses to snow include sublimation; melting; collection by rain; 
+      ! losses to snow include sublimation; melting; collection by rain;
       ! rime splintering
       sump = tend%prs_sde(k) - tend%prs_ihm(k) - tend%prr_sml(k) + &
         tend%prs_rcs(k)
       rate_max = -rs(k)*odt
-      if (l_qs(k)) then 
+      if (l_qs(k)) then
         if (sump < rate_max) then
           ratio = rate_max/sump
           tend%prs_sde(k) = tend%prs_sde(k) * ratio
@@ -1405,7 +1405,7 @@ module module_mp_tempo_main
         endif
       endif
 
-      ! losses to graupel include sublimation; melting; rime splintering; 
+      ! losses to graupel include sublimation; melting; rime splintering;
       ! collection by rain
       sump = tend%prg_gde(k) - tend%prg_ihm(k) - tend%prr_gml(k) + tend%prg_rcg(k)
       rate_max = -rg(k)*odt
@@ -1418,7 +1418,7 @@ module module_mp_tempo_main
           tend%prg_rcg(k) = tend%prg_rcg(k) * ratio
           tend%pbg_rcg(k) = tend%pbg_rcg(k) * ratio ! scales with prg_rcg
         endif
-      endif 
+      endif
 
       ! updates after adjustments
       ! reset sum of rime splintering
@@ -1551,16 +1551,16 @@ module module_mp_tempo_main
       xr(k) = max(limit, xr(k) + (sed_r(k+1)-sed_r(k))*odz*dt*(1._wp/real(steps, kind=wp)))
     enddo
 
-    if (present(precip)) then 
+    if (present(precip)) then
       if (xr(1) > low_limit_mass_for_precip) then
         precip = precip + sed_r(1)*dt*(1._wp/real(steps, kind=wp))
-      endif 
-    endif 
+      endif
+    endif
   end subroutine sedimentation
 
 
   subroutine semilagrangian_sedimentation(dz1d, rho, xr, xten, vt, steps, limit, precip, dt, odt)
-    !! semi-lagrangian sedimentation scheme from 
+    !! semi-lagrangian sedimentation scheme from
     !! [Juang and Hong (2010)](https://doi.org/10.1175/2009MWR3109.1)
     !!
     !! original author: hann-ming henry juang <henry.juang@noaa.gov>
@@ -1594,7 +1594,7 @@ module module_mp_tempo_main
     do k = 1, nz
       zi(k+1) = zi(k) + dz1d(k)
     enddo
-    
+
     ! 3rd order interpolation to get wi
     fa1 = 9._wp/16._wp
     fa2 = 1._wp/16._wp
@@ -1678,12 +1678,12 @@ module module_mp_tempo_main
           if(zi(k+1) <= za(kk)) then
             kt = kk
             exit find_kt
-          else  
+          else
             cycle find_kt
           endif
         enddo find_kt
         kt = kt - 1
-        
+
         ! compute q with piecewise constant method
         if(kt == kb) then
           tl = (zi(k)-za(kb))/dza(kb)
@@ -1781,12 +1781,12 @@ module module_mp_tempo_main
         dz_by_vt = dz1d(k) / (max(vt(k), vtn(k)))
         if (present(substeps_sedi)) then
           substeps_sedi = max(substeps_sedi, int(dt/dz_by_vt + 1._wp))
-        endif 
+        endif
       endif
     enddo
     if (present(ktop_sedi)) then
-      if (ktop_sedi == nz) ktop_sedi = nz-1 
-    endif 
+      if (ktop_sedi == nz) ktop_sedi = nz-1
+    endif
   end subroutine rain_fallspeed
 
 
@@ -1797,7 +1797,7 @@ module module_mp_tempo_main
     use module_mp_tempo_params, only : nrhg, rho_g, av_g_old, bv_g_old, &
       cgg, t0, mu_g, ogg2, ogg3, a_coeff, b_coeff, meters3_to_liters, earth_gravity
 
-    real(wp), intent(in) :: dt    
+    real(wp), intent(in) :: dt
     real(wp), dimension(:), intent(in) :: rhof, rho, visco, dz1d, rg, rb
     real(wp), dimension(:), intent(in), optional :: qb1d
     real(dp), dimension(:), intent(in) :: ilamg
@@ -1839,12 +1839,12 @@ module module_mp_tempo_main
         dz_by_vt = dz1d(k) / vt(k)
         if (present(substeps_sedi)) then
           substeps_sedi = max(substeps_sedi, int(dt/dz_by_vt + 1._wp))
-        endif 
+        endif
       endif
     enddo
     if (present(ktop_sedi)) then
-      if (ktop_sedi == nz) ktop_sedi = nz-1 
-    endif 
+      if (ktop_sedi == nz) ktop_sedi = nz-1
+    endif
   end subroutine graupel_fallspeed
 
 
@@ -1897,12 +1897,12 @@ module module_mp_tempo_main
         dz_by_vt = dz1d(k) / vt(k)
         if (present(substeps_sedi)) then
           substeps_sedi = max(substeps_sedi, int(dt/dz_by_vt + 1._wp))
-        endif 
+        endif
       endif
     enddo
     if (present(ktop_sedi)) then
       if (ktop_sedi == nz) ktop_sedi = nz-1
-    endif 
+    endif
   end subroutine snow_fallspeed
 
 
@@ -1912,7 +1912,7 @@ module module_mp_tempo_main
     !! and the substepping required and the top k-level of sedimentation
     use module_mp_tempo_params, only : av_i, cig, oig2, bv_i
 
-    real(wp), intent(in) :: dt    
+    real(wp), intent(in) :: dt
     real(wp), dimension(:), intent(in) :: rhof, dz1d, ri
     real(dp), dimension(:), intent(in) :: ilami
     logical, dimension(:), intent(in) :: l_qi
@@ -1938,7 +1938,7 @@ module module_mp_tempo_main
         substeps_sedi = max(substeps_sedi, int(dt/dz_by_vt + 1._wp))
       endif
     enddo
-    if (ktop_sedi == nz) ktop_sedi = nz-1 
+    if (ktop_sedi == nz) ktop_sedi = nz-1
   end subroutine ice_fallspeed
 
 
@@ -1972,7 +1972,7 @@ module module_mp_tempo_main
         nu_c = get_nuc(nc(k))
         vt(k) = rhof(k)*av_c*ccg(5,nu_c)*ocg2(nu_c) * ilamc(k)**bv_c
         vtn(k) = rhof(k)*av_c*ccg(4,nu_c)*ocg1(nu_c) * ilamc(k)**bv_c
-      endif 
+      endif
     enddo
   end subroutine cloud_fallspeed
 
@@ -2047,12 +2047,12 @@ module module_mp_tempo_main
             tend%prw_vcd(k))
           tend%pnc_wcd(k) = max(real(-nc(k)*0.99_wp*orho*odt, kind=dp), &
             -tnc_wev(idx_d, idx_c, idx_n)*orho*odt)
-        endif 
+        endif
       else
         tend%prw_vcd(k) = -rc(k)*orho*odt
         tend%pnc_wcd(k) = -nc(k)*orho*odt
-      endif 
-    enddo 
+      endif
+    enddo
   end subroutine cloud_condensation
 
 
@@ -2115,9 +2115,9 @@ module module_mp_tempo_main
           endif
           tend%pnr_rev(k) = min(real(nr(k)*0.99*orho*odt, kind=dp),  &
               tend%prv_rev(k) * nr(k)/rr(k))
-         endif  
-        endif 
-    enddo 
+         endif
+        endif
+    enddo
   end subroutine rain_evaporation
 
 
@@ -2166,9 +2166,9 @@ module module_mp_tempo_main
 
 
   function koop_nucleation(temp, satw, naero, dt) result(nuc)
-    !! aqueous solution freezing of water from 
+    !! aqueous solution freezing of water from
     !! [Koop et al. (2000)](https://doi.org/10.1038/35020537)
-    !! newer research suggests that the freezing rate should be lower 
+    !! newer research suggests that the freezing rate should be lower
     !! than original paper, so J_rate is reduced by two orders of magnitude
     use module_mp_tempo_params, only : r_uni, ar_volume
 
@@ -2239,7 +2239,7 @@ module module_mp_tempo_main
     k = max(1, min(nint((temp - ta_tk(1))*0.1_wp) + 1, ntb_art))
 
     ! the next two values are indexes of mean aerosol radius and
-    ! hygroscopicity and are currently constant 
+    ! hygroscopicity and are currently constant
     !> @todo
     !> separation tiny size sulfates from larger sea salts
     !> @endtodo
@@ -2259,7 +2259,7 @@ module module_mp_tempo_main
         lower_lim_nuc_frac = 0.15 ! catch-all for anything else
       endif
     endif
-    
+
     a = tnccn_act(i-1,j-1,k,l,m)
     b = tnccn_act(i,j-1,k,l,m)
     c = tnccn_act(i,j,k,l,m)
@@ -2307,13 +2307,13 @@ module module_mp_tempo_main
       endif
 
       !>
-      !> autoconversion follows 
+      !> autoconversion follows
       !> [Berry and Reinhardt (1974)](https://doi.org/10.1175/1520-0469(1974)031<1814:AAOCDG>2.0.CO;2)
       !> with characteristic diameters correctly computed from gamma distribution of cloud droplets
       if (l_qc(k)) then
         if (rc(k) > 0.01e-3_wp) then
           nu_c = get_nuc(nc(k))
-          lamc = 1._dp / ilamc(k)       
+          lamc = 1._dp / ilamc(k)
           xdc = max(d0c*1.e6_wp, ((rc(k)/(am_r*nc(k)))**obmr) * 1.e6_wp)
           dc_g = ((ccg(3,nu_c)*ocg2(nu_c))**obmr / lamc) * 1.e6_wp
           dc_b = (xdc*xdc*xdc*dc_g*dc_g*dc_g - xdc*xdc*xdc*xdc*xdc*xdc) &
@@ -2326,7 +2326,7 @@ module module_mp_tempo_main
           tend%prr_wau(k) = zeta/tau
           tend%prr_wau(k) = min(real(rc(k)*odt, kind=dp), &
             tend%prr_wau(k))
-          tend%pnr_wau(k) = tend%prr_wau(k) / (am_r*nu_c*autocon_nr_factor*d0r*d0r*d0r) 
+          tend%pnr_wau(k) = tend%prr_wau(k) / (am_r*nu_c*autocon_nr_factor*d0r*d0r*d0r)
           tend%pnc_wau(k) = min(real(nc(k)*odt, kind=dp), &
             tend%prr_wau(k) / (am_r*mvd_c(k)*mvd_c(k)*mvd_c(k)))
         endif
@@ -2335,7 +2335,7 @@ module module_mp_tempo_main
       !>
       !> rain collecting cloud water - assumes dc << dr and vtc \(\approx 0\)
       !> @endnote
-      if (l_qr(k) .and. l_qc(k)) then  
+      if (l_qr(k) .and. l_qc(k)) then
         if (mvd_r(k) > d0r .and. mvd_c(k) > d0c) then
           lamr = (3.0_dp + mu_r + 0.672_dp) / mvd_r(k)
           idx = 1 + int(nbr*log(real(mvd_r(k)/dr(1), kind=dp)) / &
@@ -2350,7 +2350,7 @@ module module_mp_tempo_main
             ((lamr+fv_r)**(-cre(9)))
           tend%pnc_rcw(k) = min(real(nc(k)*odt, kind=dp), tend%pnc_rcw(k))
         endif
-      endif 
+      endif
     enddo
   end subroutine warm_rain
 
@@ -2363,7 +2363,7 @@ module module_mp_tempo_main
       rime_threshold, rime_conversion, av_s, bv_s, rho_s, xm0i, eps, fv_s, &
       meters3_to_liters
 
-    real(wp), intent(in) :: odt    
+    real(wp), intent(in) :: odt
     type(ty_tend), intent(inout) :: tend
     real(wp), dimension(:), intent(in) :: rhof, visco, temp, rc, nc, rs, rg, ng
     real(wp), dimension(:), intent(in) :: mvd_c
@@ -2425,9 +2425,9 @@ module module_mp_tempo_main
               !  (0.5_wp*(rho_s+rime_dens))
               tend%prs_scw(k) = (1._wp - g_frac)*tend%prs_scw(k)
             endif
-          endif 
+          endif
         endif
-      endif 
+      endif
 
       if (l_qc(k) .and. l_qg(k)) then
         !>
@@ -2437,7 +2437,7 @@ module module_mp_tempo_main
           vtg = rhof(k)*av_g(idx(k))*cgg(6,idx(k))*ogg3 * ilamg(k)**bv_g(idx(k))
           stoke_g = mvd_c(k)*mvd_c(k)*vtg*rho_w/(9._wp*visco(k)*xdg)
           !>
-          !> rime density formula is from 
+          !> rime density formula is from
           !> [Cober and List (1993)](https://doi.org/10.1175/1520-0469(1993)050<1591:MOTHAM>2.0.CO;2)
           const_ri = -1._wp*(mvd_c(k)*0.5e6_wp)*vtg/min(-0.1_wp, tempc)
           const_ri = max(0.1_wp, min(const_ri, 10._wp))
@@ -2483,10 +2483,10 @@ module module_mp_tempo_main
                   tend%pri_ihm(k)
               endif
             endif
-          endif 
+          endif
         endif
-      endif 
-    end do 
+      endif
+    end do
   end subroutine riming
 
 
@@ -2511,7 +2511,7 @@ module module_mp_tempo_main
   subroutine get_temperature_table_index(tempk, idx_t)
     !! get temperature table index
     use module_mp_tempo_params, only : t0, ntb_t
-    
+
     real(wp), intent(in) :: tempk
     real(wp) :: tempc
     integer, intent(out) :: idx_t
@@ -2603,7 +2603,7 @@ module module_mp_tempo_main
     enddo do_loop_rc
     idx_c = int(rc/10._wp**n) + 10*(n-nic2) - (n-nic2)
     idx_c = max(1, min(idx_c, ntb_c))
-          
+
     idx_n = nint(1._wp + real(nbc, kind=wp) * log(real(nc/t_nc(1), kind=dp)) / nic1)
     idx_n = max(1, min(idx_n, nbc))
   end subroutine get_cloud_table_index
@@ -2624,7 +2624,7 @@ module module_mp_tempo_main
     enddo do_loop_ri
     idx_i = int(ri/10._wp**n) + 10*(n-nii2) - (n-nii2)
     idx_i = max(1, min(idx_i, ntb_i))
-  
+
     nii = nint(log10(ni))
     do_loop_ni: do nn = nii-1, nii+1
       n = nn
@@ -2643,7 +2643,7 @@ module module_mp_tempo_main
       tnr_sacr1, tnr_sacr2, tnr_racs1, tnr_racs2, &
       tcr_gacr, tmr_racg, tcg_racg, tnr_gacr, tnr_racg
 
-    real(wp), intent(in) :: odt    
+    real(wp), intent(in) :: odt
     type(ty_tend), intent(inout) :: tend
     real(wp), dimension(:), intent(in) :: temp, rr, rs, rg, nr, ng
     real(dp), dimension(:), intent(in) :: ilamr, ilamg
@@ -2692,11 +2692,11 @@ module module_mp_tempo_main
             tend%prr_rcs(k) = -tend%prs_rcs(k)
           endif
         endif
-      endif 
+      endif
 
       if (l_qr(k) .and. l_qg(k)) then
         if (rr(k) >= r_r(1) .and. rg(k) >= r_g(1)) then
-          call get_temperature_table_index(temp(k), idx_t)        
+          call get_temperature_table_index(temp(k), idx_t)
           call get_rain_table_index(rr(k), ilamr(k), idx_r, idx_r1)
           call get_graupel_table_index(rg(k), ilamg(k), idx(k), idx_g, idx_g1)
           if (temp(k) < t0) then
@@ -2722,8 +2722,8 @@ module module_mp_tempo_main
             tend%pnr_rcg(k) = -1.5_wp*tnr_gacr(idx_g1,idx_g,idx(k),idx_r1,idx_r)
           endif
         endif
-      endif 
-    enddo 
+      endif
+    enddo
   end subroutine rain_snow_rain_graupel
 
 
@@ -2752,13 +2752,13 @@ module module_mp_tempo_main
         rate_max = (qv(k)-qvsi(k))*rho(k)*odt*0.999_wp
         if (present(nifa1d)) then
           xni = demott_nucleation(tempc, rho(k), nifa(k))
-        else  
+        else
           xni = 1._wp * 1000._wp ! 1 / Liter
-        endif 
+        endif
         call get_in_table_index(xni, idx_in)
 
         !> @note
-        !> freezing of water drops into either cloud ice or graupel is from 
+        !> freezing of water drops into either cloud ice or graupel is from
         !> [Bigg (1953)](https://doi.org/10.1002/qj.49707934207)
         if (rr(k) > r_r(1)) then
           call get_rain_table_index(rr(k), ilamr(k), idx_r, idx_r1)
@@ -2814,9 +2814,9 @@ module module_mp_tempo_main
             tend%pri_iha(k) = min(real(rate_max, kind=dp), xm0i*0.1_wp*tend%pni_iha(k))
             tend%pni_iha(k) = tend%pri_iha(k)/(xm0i*0.1_wp)
           endif
-        endif 
-      endif 
-    enddo 
+        endif
+      endif
+    enddo
   end subroutine ice_nucleation
 
 
@@ -2884,7 +2884,7 @@ module module_mp_tempo_main
       if (abs(xsat) < 1.e-9_wp) xsat = 0._wp
       t1_subl(k) = 4._wp*pi*(1._wp - alphsc*xsat + 2._wp*alphsc*alphsc*xsat*xsat - &
         5._wp*alphsc*alphsc*alphsc*xsat*xsat*xsat) / (1._wp+gamsc)
-    end do  
+    end do
   end subroutine get_t1_subl
 
 
@@ -2892,7 +2892,7 @@ module module_mp_tempo_main
     vsc2, ssati, l_qi, ri, ni, ilami, l_qs, rs, smoe, smof, smo1, rr, nr, ilamr, &
     mvd_r, l_qg, rg, ng, ilamg, idx, tend, odt)
     !! ice processes including cloud ice depositional growth, conversion of cloud ice
-    !! to snow, snow collecting cloud ice, rain collecting cloud ice, snow depositional growth, 
+    !! to snow, snow collecting cloud ice, rain collecting cloud ice, snow depositional growth,
     !! and graupel sublimation
     use module_mp_tempo_params, only : t0, d0i, bm_i, mu_i, am_i, &
       c_sqrd, c_cube, oig1, cig, d0s, ntb_i, tpi_ide, tps_iaus, tni_iaus, &
@@ -2900,7 +2900,7 @@ module module_mp_tempo_main
       fv_r, ef_ri, rho_i, t1_qs_sd, t2_qs_sd, eps, t1_qg_sd, &
       sc3, ogg2, cge, cgg, av_g, rho_w, rho_g
 
-    real(wp), intent(in) :: odt    
+    real(wp), intent(in) :: odt
     type(ty_tend), intent(inout) :: tend
     logical, dimension(:), intent(in) :: l_qi, l_qs, l_qg
     real(wp), dimension(:), intent(in) :: rhof, rhof2, rho, w1d, ri, ni, rs, rr, nr, &
@@ -3011,16 +3011,16 @@ module module_mp_tempo_main
             else
                 tend%prg_gde(k) = min(tend%prg_gde(k), real(rate_max, kind=dp))
             endif
-          endif 
+          endif
         endif
-      endif 
+      endif
     enddo
   end subroutine ice_processes
 
 
   subroutine melting(rhof2, rho, temp, qvsi, tcond, diffu, vsc2, ssati, &
     delqvs, l_qs, rs, smof, smo0, smo1, l_qg, rg, ng, ilamg, idx, tend, dt, odt)
-    !! melting of snow and graupel  
+    !! melting of snow and graupel
     use module_mp_tempo_params, only : t0, bm_i, mu_i, pi, c_sqrd, c_cube, d0s, &
       ntb_i, r_s, ef_si, r_r, fv_r, ef_ri, rho_i, t1_qs_sd, t2_qs_sd, eps, &
       t1_qg_sd, sc3, ogg2, cge, cgg, av_g, t1_qs_me, t2_qs_me, lvap0, olfus, &
@@ -3048,7 +3048,7 @@ module module_mp_tempo_main
       rvs = rho(k)*qvsi(k)
 
       if (temp(k) > t0) then
-        if(l_qs(k)) then  
+        if(l_qs(k)) then
           tend%prr_sml(k) = (tempc*tcond(k)-lvap0*diffu(k)*delqvs(k)) * &
             (t1_qs_me*smo1(k) + t2_qs_me*rhof2(k)*vsc2(k)*smof(k))
 
@@ -3057,7 +3057,7 @@ module module_mp_tempo_main
               (tend%prr_rcs(k)+tend%prs_scw(k))
             tend%prr_sml(k) = min(real(rs(k)*odt, kind=dp), &
               max(0._dp, tend%prr_sml(k)))
-            tend%pnr_sml(k) = smo0(k)/rs(k)*tend%prr_sml(k) * 10.0_wp**(-0.25_wp*tempc) 
+            tend%pnr_sml(k) = smo0(k)/rs(k)*tend%prr_sml(k) * 10.0_wp**(-0.25_wp*tempc)
             tend%pnr_sml(k) = min(real(smo0(k)*odt, kind=dp), tend%pnr_sml(k))
           else
             tend%prr_sml(k) = 0._dp
@@ -3068,7 +3068,7 @@ module module_mp_tempo_main
               tend%prs_sde(k) = max(real(-rs(k)*odt, kind=dp), tend%prs_sde(k))
             endif
           endif
-        endif 
+        endif
 
         if (l_qg(k)) then
           n0_g = ng(k)*ogg2*(1._wp/ilamg(k))**cge(2,1)
@@ -3100,21 +3100,21 @@ module module_mp_tempo_main
                 t2_qg_sd*vsc2(k)*rhof2(k)*ilamg(k)**cge(11,idx(k)))
               tend%prg_gde(k) = max(real(-rg(k)*odt, kind=dp), tend%prg_gde(k))
               tend%png_gde(k) = tend%prg_gde(k) * ng(k)/rg(k)
-            endif 
-          endif 
-        endif 
+            endif
+          endif
+        endif
         !> @note
         !> if snow and graupel collected cloud water at temperatures above melting
         !> and if the timestep is too long, the melting process should have converted
         !> everything to rain
-        !> 
+        !>
         !> credit to Bjorn-Egil Nygaard for this find
         if (dt > timestep_conversion_rime_to_rain) then
           tend%prr_rcw(k) = tend%prr_rcw(k)+tend%prs_scw(k)+tend%prg_gcw(k)
           tend%prs_scw(k) = 0._dp
           tend%prg_gcw(k) = 0._dp
         endif
-      endif 
+      endif
     enddo
   end subroutine melting
 
@@ -3126,14 +3126,14 @@ module module_mp_tempo_main
     use module_mp_tempo_params, only : d0r, t1_qr_qc, fv_r, cre, &
       org2, r_s, t1_qs_qc, r_g, bm_g, mu_g, av_g, cge, cgg, pi, ogg2
 
-    real(wp), intent(in) :: odt    
+    real(wp), intent(in) :: odt
     real(wp), dimension(:), intent(in) :: temp, rho,rhof, visco, nr, mvd_r, &
       nwfa, nifa, rs, rg, ng
     real(dp), dimension(:), intent(in) :: smob, smoc, smoe, ilamg, ilamr
     integer, dimension(:), intent(in) :: idx
     logical, dimension(:), intent(in) :: l_qr, l_qs, l_qg
     type(ty_tend), intent(inout) :: tend
-    real(wp) :: ef_ra, ef_sa, ef_ga, t1_qg_qc 
+    real(wp) :: ef_ra, ef_sa, ef_ga, t1_qg_qc
     real(dp) :: n0_r, xds, xdg, n0_g, lamr
     real(wp), parameter :: wf_aerosol_size = 0.04e-6_wp
     real(wp), parameter :: if_aerosol_size = 0.8e-6_wp

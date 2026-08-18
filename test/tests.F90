@@ -46,7 +46,7 @@ module tests
     integer, parameter :: integration_time = 1200
 
     write(dt_string, '(I7)') int(dt)
-    
+
     if (semi_sedi) then
       write(semi_sedi_string, '(A)') '_semi_sedi'
     else
@@ -108,9 +108,9 @@ module tests
             write(io3,'(I5, 4E12.4)') k, qg(1,k,1), ng(1,k,1), 1000.*qg(1,k,1)/qb(1,k,1), tempo_driver_diags%graupel_med_vol_diam(1,k,1)
           else
             write(io3,'(I5, 4E12.4)') k, qg(1,k,1), ng(1,k,1), 0._wp, tempo_driver_diags%graupel_med_vol_diam(1,k,1)
-          endif 
-        enddo 
-      endif 
+          endif
+        enddo
+      endif
     enddo
 
     write(tt_string, '(I7)') integration_time
@@ -124,8 +124,8 @@ module tests
       else
         write(io4,'(I5, 4E12.4)') k, qg(1,k,1), ng(1,k,1), 0._wp, &
           tempo_driver_diags%graupel_med_vol_diam(1,k,1)
-      endif 
-    enddo 
+      endif
+    enddo
   end subroutine test_graupel_sedimentation
 
 
@@ -201,8 +201,8 @@ module tests
         open(newunit=io3, file="snow_sedi_init.txt", status="new", action="write")
         do k = 1, nz
           write(io3,'(I5, 4E12.4)') k, qs(1,k,1)
-        enddo 
-      endif 
+        enddo
+      endif
     enddo
 
     write(tt_string, '(I7)') integration_time
@@ -210,7 +210,7 @@ module tests
       "_runtime"//trim(adjustl(tt_string))//".txt", status="new", action="write")
     do k = 1, nz
       write(io4,'(I5, 4E12.4)') k, qs(1,k,1)
-    enddo 
+    enddo
   end subroutine test_snow_sedimentation
 
 
@@ -282,8 +282,8 @@ module tests
         open(newunit=io3, file="cloud_number_init.txt", status="new", action="write")
         do k = 1, nz
           write(io3,'(I5, 4E12.4)') k, qc(1,k,1), nc(1,k,1)
-        enddo 
-      endif 
+        enddo
+      endif
     enddo
 
     write(tt_string, '(I7)') integration_time
@@ -291,7 +291,7 @@ module tests
       "_runtime"//trim(adjustl(tt_string))//".txt", status="new", action="write")
     do k = 1, nz
       write(io4,'(I5, 4E12.4)') k, qc(1,k,1), nc(1,k,1)
-    enddo 
+    enddo
   end subroutine test_cloud_number_aerosolaware
 
 
@@ -365,8 +365,8 @@ module tests
         open(newunit=io3, file="cloud_number_constant_init.txt", status="new", action="write")
         do k = 1, nz
           write(io3,'(I5, 4E12.4)') k, qc(1,k,1), tempo_driver_diags%cloud_number_mixing_ratio(1,k,1)
-        enddo 
-      endif 
+        enddo
+      endif
     enddo
 
     write(tt_string, '(I7)') integration_time
@@ -374,7 +374,7 @@ module tests
       "_runtime"//trim(adjustl(tt_string))//".txt", status="new", action="write")
     do k = 1, nz
       write(io4,'(I5, 4E12.4)') k, qc(1,k,1), tempo_driver_diags%cloud_number_mixing_ratio(1,k,1)
-    enddo 
+    enddo
   end subroutine test_cloud_number_non_aerosolaware
 
 
@@ -448,8 +448,8 @@ module tests
         open(newunit=io3, file="cloud_number_ml_init.txt", status="new", action="write")
         do k = 1, nz
           write(io3,'(I5, 4E12.4)') k, qc(1,k,1), tempo_driver_diags%cloud_number_mixing_ratio(1,k,1)
-        enddo 
-      endif 
+        enddo
+      endif
     enddo
 
     write(tt_string, '(I7)') integration_time
@@ -457,7 +457,7 @@ module tests
       "_runtime"//trim(adjustl(tt_string))//".txt", status="new", action="write")
     do k = 1, nz
       write(io4,'(I5, 4E12.4)') k, qc(1,k,1), tempo_driver_diags%cloud_number_mixing_ratio(1,k,1)
-    enddo 
+    enddo
   end subroutine test_cloud_number_ml
 
 
@@ -513,11 +513,11 @@ module tests
     do k = 1, nz
       if (k < 20) then
         qc_bl(1,k,1) = qc_in(k+15)*0.2_wp
-      endif 
+      endif
       if(qc_bl(1,k,1) > 0._wp) then
         qcfrac_bl(1,k,1) = 0.35_wp
-      endif 
-    enddo 
+      endif
+    enddo
     qg = 0._wp
     ng = 0._wp
     qb = 0._wp
@@ -544,8 +544,8 @@ module tests
         do k = 1, nz
           write(io3,'(I5, 5E12.4)') k, qc(1,k,1), qc_bl(1,k,1), qcfrac_bl(1,k,1), &
             tempo_driver_diags%cloud_number_mixing_ratio(1,k,1), tempo_driver_diags%re_cloud(1,k,1)*1.e6_wp
-        enddo 
-      endif 
+        enddo
+      endif
     enddo
 
     write(tt_string, '(I7)') integration_time
@@ -554,7 +554,7 @@ module tests
     do k = 1, nz
       write(io4,'(I5, 5E12.4)') k, qc(1,k,1), qc_bl(1,k,1), qcfrac_bl(1,k,1), &
         tempo_driver_diags%cloud_number_mixing_ratio(1,k,1), tempo_driver_diags%re_cloud(1,k,1)*1.e6_wp
-    enddo 
+    enddo
   end subroutine test_ml_cloud_effective_radius
 
 end module tests

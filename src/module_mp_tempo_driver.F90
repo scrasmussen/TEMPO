@@ -12,7 +12,7 @@ module module_mp_tempo_driver
   private
 
   public :: tempo_init, tempo_run, ty_tempo_driver_diags, tempo_aerosol_surface_emissions
-  
+
   type(ty_tempo_table_cfgs) :: tempo_table_cfgs
 
   type :: ty_tempo_driver_diags
@@ -86,20 +86,20 @@ module module_mp_tempo_driver
         write(*,'(A,L)') 'tempo_init() --- ML for cloud number = ', tempo_cfgs%ml_for_nc_flag
         write(*,'(A,L)') 'tempo_init() --- reflectivity from melting snow/graupel = ', tempo_cfgs%refl10cm_from_melting_flag
         write(*,'(A,L)') 'tempo_init() --- semi-lagrangian sedimentation = ', tempo_cfgs%semi_sedi_flag
-      endif 
+      endif
 
       ! set graupel variables from hail_aware_flag
-      call initialize_graupel_vars(tempo_cfgs%hailaware_flag) 
+      call initialize_graupel_vars(tempo_cfgs%hailaware_flag)
       if (tempo_cfgs%verbose) then
         write(*,'(A,L)') 'tempo_init() --- initialized graupel variables using hail aware = ', tempo_cfgs%hailaware_flag
-      endif 
+      endif
 
       ! set parameters that can depend on the host model
-      call initialize_parameters() 
+      call initialize_parameters()
       if (tempo_cfgs%verbose) write(*,'(A)') 'tempo_init() --- initialized parameters'
-      
+
       ! creates log-spaced bins of hydrometers for tables
-      call initialize_bins_for_tables() 
+      call initialize_bins_for_tables()
       if (tempo_cfgs%verbose) write(*,'(A)') 'tempo_init() --- initialized bins for lookup tables'
 
       ! collision efficiencies between rain/snow and cloud water.
@@ -107,12 +107,12 @@ module module_mp_tempo_driver
       call compute_efrw()
       if (tempo_cfgs%verbose) then
         write(*,'(A)') 'tempo_init() --- initialized collision efficiency data for rain collecting cloud water'
-      endif 
+      endif
       call initialize_array_efsw()
       call compute_efsw()
       if (tempo_cfgs%verbose) then
         write(*,'(A)') 'tempo_init() --- initialized collision efficiency data for snow collecting cloud water'
-      endif 
+      endif
 
       ! drop evaporation
       call initialize_arrays_drop_evap()
@@ -135,7 +135,7 @@ module module_mp_tempo_driver
       call read_table_freezewater(trim(table_filename), table_size, tempo_cfgs)
       if (tempo_cfgs%verbose) then
         write(*,'(A)') 'tempo_init() --- initialized data for frozen cloud water and rain lookup table'
-      endif 
+      endif
 
       ! rain-snow collection lookup table
       table_filename = tempo_table_cfgs%qrqs_table_name
@@ -143,7 +143,7 @@ module module_mp_tempo_driver
       call read_table_qr_acr_qs(trim(table_filename), table_size, tempo_cfgs)
       if (tempo_cfgs%verbose) then
         write(*,'(A)') 'tempo_init() --- initialized data for rain-snow collection lookup table'
-      endif 
+      endif
 
       ! rain-graupel collection lookup table
       table_filename = tempo_table_cfgs%qrqg_table_name
@@ -151,7 +151,7 @@ module module_mp_tempo_driver
       call read_table_qr_acr_qg(trim(table_filename), table_size, tempo_cfgs)
       if (tempo_cfgs%verbose) then
         write(*,'(A)') 'tempo_init() --- initialized data for rain-graupel collection lookup table'
-      endif 
+      endif
 
       ! bins used for optional refl10cm calculation with melting
       if (tempo_cfgs%refl10cm_from_melting_flag) then
@@ -160,7 +160,7 @@ module module_mp_tempo_driver
           write(*,'(A,L)') 'tempo_init() ---  flag to calcuate reflectivity with contributions from melting snow and graupel = ', &
             tempo_cfgs%refl10cm_from_melting_flag
           write(*,'(A)') 'tempo_init() --- initialized bins for reflectivity calcuation with meting snow and graupel'
-        endif 
+        endif
       endif
 
       ! bins used for optional hail size calculation
@@ -177,7 +177,7 @@ module module_mp_tempo_driver
       if(tempo_cfgs%ml_for_bl_nc_flag .or. tempo_cfgs%ml_for_nc_flag) then
         call init_ml_data()
         if (tempo_cfgs%verbose) write(*,'(A)') 'tempo_init() --- initialized data for cloud number machine learning'
-      endif 
+      endif
     endif
   end subroutine tempo_init
 
@@ -227,7 +227,7 @@ module module_mp_tempo_driver
     real(wp), dimension(ims:ime, kms:kme, jms:jme), intent(inout), optional :: qb !! 3D graupel volume mixing ratio \([m^{-3}\; kg^{-1}]\) (hail-aware)
     real(wp), dimension(ims:ime, kms:kme, jms:jme), intent(inout), optional :: ng !! 3D graupel number mixing ratio \([kg^{-1}]\) (hail-aware)
     integer, dimension(ims:ime, jms:jme), intent(in), optional :: land_input !! land input value to differentiate land from ocean
-  
+
     ! additional optional arguments
     real(wp), dimension(ims:ime, kms:kme, jms:jme), intent(inout), optional :: qcfrac
     real(wp), dimension(ims:ime, kms:kme, jms:jme), intent(inout), optional :: qifrac
@@ -240,7 +240,7 @@ module module_mp_tempo_driver
     real(wp), dimension(ims:ime, kms:kme, jms:jme), intent(in), optional :: thten_lwrad
     real(wp), dimension(ims:ime, kms:kme, jms:jme), intent(in), optional :: thten_swrad
     integer, allocatable :: land1d
-  
+
     real(wp), dimension(kts:kte) :: t1d !! 1D temperature \([K]\)
     real(wp), dimension(kts:kte) :: p1d !! 1D pressure \([Pa]\)
     real(wp), dimension(kts:kte) :: qv1d !! 1D water vapor mixing ratio \([kg\; kg^{-1}]\)
@@ -293,10 +293,10 @@ module module_mp_tempo_driver
     if (present(qcfrac_bl)) allocate(qcfrac_bl1d(nz), source=0._wp)
     if (present(thten_bl)) allocate(thten_bl1d(nz), source=0._wp)
     if (present(qvten_bl)) allocate(qvten_bl1d(nz), source=0._wp)
-    if (present(qcten_bl)) allocate(qcten_bl1d(nz), source=0._wp)  
+    if (present(qcten_bl)) allocate(qcten_bl1d(nz), source=0._wp)
     if (present(qiten_bl)) allocate(qiten_bl1d(nz), source=0._wp)
     if (present(thten_lwrad)) allocate(thten_lwrad1d(nz), source=0._wp)
-    if (present(thten_swrad)) allocate(thten_swrad1d(nz), source=0._wp) 
+    if (present(thten_swrad)) allocate(thten_swrad1d(nz), source=0._wp)
     if (present(land_input)) allocate(land1d)
 
     ! allocate diagnostics
@@ -392,7 +392,7 @@ module module_mp_tempo_driver
       use_temperature = .false.
     ! else
     !   error stop "tempo_run() --- requires either temperature or theta and Exner function"
-    endif 
+    endif
 
     is_first_step = (itimestep == 1)
 
@@ -402,9 +402,9 @@ module module_mp_tempo_driver
         do k = kts, kte
           if (use_temperature) then
             t1d(k) = t(i,k,j)
-          else  
+          else
             t1d(k) = th(i,k,j) * pii(i,k,j)
-          endif 
+          endif
           p1d(k) = p(i,k,j)
           w1d(k) = w(i,k,j)
           dz1d(k) = dz(i,k,j)
@@ -426,13 +426,13 @@ module module_mp_tempo_driver
           if ((present(ng)) .and. (present(qb))) then
             ng1d(k) = ng(i,k,j)
             qb1d(k) = qb(i,k,j)
-          endif 
+          endif
 
           ! machine learning for pbl clouds
           if (present(qc_bl) .and. present(qcfrac_bl)) then
             qc_bl1d(k) = qc_bl(i,k,j)
             qcfrac_bl1d(k) = qcfrac_bl(i,k,j)
-          endif 
+          endif
         enddo
 
         ! land input
@@ -447,7 +447,7 @@ module module_mp_tempo_driver
           thten_bl1d=thten_bl1d, qvten_bl1d=qvten_bl1d, qcten_bl1d=qcten_bl1d, qiten_bl1d=qiten_bl1d, &
           thten_lwrad1d=thten_lwrad1d, thten_swrad1d=thten_swrad1d, &
           kts=kts, kte=kte, dt=dt, ii=i, jj=j, tempo_main_diags=tempo_main_diags)
-          
+
         ! precipitation
         tempo_diags%rain_precip(i,j) = tempo_main_diags%rain_precip
         tempo_diags%ice_liquid_equiv_precip(i,j) = tempo_main_diags%ice_liquid_equiv_precip
@@ -459,22 +459,22 @@ module module_mp_tempo_driver
         ! 3d diagnostics
         if (allocated(tempo_diags%cloud_number_mixing_ratio) .and. allocated(tempo_main_diags%cloud_number_mixing_ratio)) then
           tempo_diags%cloud_number_mixing_ratio(i,:,j) = tempo_main_diags%cloud_number_mixing_ratio
-        endif 
+        endif
         if (allocated(tempo_diags%rain_med_vol_diam) .and. allocated(tempo_main_diags%rain_med_vol_diam)) then
           tempo_diags%rain_med_vol_diam(i,:,j) = tempo_main_diags%rain_med_vol_diam
-        endif 
+        endif
         if (allocated(tempo_diags%graupel_med_vol_diam) .and. allocated(tempo_main_diags%graupel_med_vol_diam)) then
           tempo_diags%graupel_med_vol_diam(i,:,j) = tempo_main_diags%graupel_med_vol_diam
-        endif 
+        endif
         if (allocated(tempo_diags%re_cloud) .and. allocated(tempo_main_diags%re_cloud)) then
           tempo_diags%re_cloud(i,:,j) = tempo_main_diags%re_cloud
-        endif 
+        endif
         if (allocated(tempo_diags%re_ice) .and. allocated(tempo_main_diags%re_ice)) then
           tempo_diags%re_ice(i,:,j) = tempo_main_diags%re_ice
-        endif 
+        endif
         if (allocated(tempo_diags%re_snow) .and. allocated(tempo_main_diags%re_snow)) then
           tempo_diags%re_snow(i,:,j) = tempo_main_diags%re_snow
-        endif 
+        endif
         if (allocated(tempo_diags%refl10cm) .and. allocated(tempo_main_diags%refl10cm)) then
           tempo_diags%refl10cm(i,:,j) = tempo_main_diags%refl10cm
         endif
@@ -491,7 +491,7 @@ module module_mp_tempo_driver
           if ((present(ng)) .and. (present(qb))) then
             ng(i,k,j) = ng1d(k)
             qb(i,k,j) = qb1d(k)
-          endif 
+          endif
           qv(i,k,j) = qv1d(k)
           qc(i,k,j) = qc1d(k)
           qi(i,k,j) = qi1d(k)
@@ -500,13 +500,13 @@ module module_mp_tempo_driver
           qg(i,k,j) = qg1d(k)
           ni(i,k,j) = ni1d(k)
           nr(i,k,j) = nr1d(k)
-          
+
           ! tempo main returns temperature (t1d), so convert to theta if needed
           if (use_temperature) then
             t(i,k,j) = t1d(k)
-          else  
+          else
             th(i,k,j) = t1d(k) / pii(i,k,j)
-          endif 
+          endif
         enddo
       enddo
     enddo
@@ -517,7 +517,7 @@ module module_mp_tempo_driver
     !! adds aerosol surface emissions to the 3D field
     real(wp), intent(in) :: dt
     integer, intent(in) :: ims, ime, jms, jme, kms, kme, kts
-    real(wp), dimension(ims:ime, kms:kme, jms:jme), intent(inout) :: nwfa 
+    real(wp), dimension(ims:ime, kms:kme, jms:jme), intent(inout) :: nwfa
     real(wp), dimension(ims:ime, jms:jme), intent(in) :: nwfa2d
     integer :: i, j
 
@@ -537,7 +537,7 @@ module module_mp_tempo_driver
     type(ty_tempo_cfgs), intent(in) :: tempo_cfgs
     character(len=*), intent(in) :: filename
     integer, intent(in) :: table_size
-    
+
     integer :: mp_unit, istat
 
     mp_unit = 11
@@ -567,7 +567,7 @@ module module_mp_tempo_driver
     type(ty_tempo_cfgs), intent(in) :: tempo_cfgs
     character(len=*), intent(in) :: filename
     integer, intent(in) :: table_size
-    
+
     integer :: mp_unit, istat
 
     mp_unit = 11
@@ -602,7 +602,7 @@ module module_mp_tempo_driver
     type(ty_tempo_cfgs), intent(in) :: tempo_cfgs
     character(len=*), intent(in) :: filename
     integer, intent(in) :: table_size
-    
+
     integer :: mp_unit, istat
 
     mp_unit = 11
@@ -632,7 +632,7 @@ module module_mp_tempo_driver
     type(ty_tempo_cfgs), intent(in) :: tempo_cfgs
     character(len=*), intent(in) :: filename
     integer, intent(in) :: table_size
-    
+
     integer :: mp_unit, istat
 
     if (tempo_cfgs%check_tables) call check_before_table_read(filename=filename, table_size=table_size)
@@ -672,7 +672,7 @@ module module_mp_tempo_driver
         trim(tempo_table_cfgs%freezewater_table_name), &
         ' can be build by compiling and running the executable "build_tables" in the main TEMPO directory. ', &
         'Then copy the file to the directory where the model executable is located.'
-      write(*,'(A)') '   (3) Ask the developers for tables. They are willing to share.' 
+      write(*,'(A)') '   (3) Ask the developers for tables. They are willing to share.'
       write(*,'(A)') ''
       write(*,'(A)') '--- file "' // filename // '" needed for TEMPO microphysics was not found.'
       error stop 'program aborted'
@@ -692,7 +692,7 @@ module module_mp_tempo_driver
         trim(tempo_table_cfgs%freezewater_table_name), &
         ' can be build by compiling and running the executable "build_tables" in the main TEMPO directory. ', &
         'Then copy the file to the directory where the model executable is located.'
-      write(*,'(A)') '   (3) Ask the developers for tables. They are willing to share.' 
+      write(*,'(A)') '   (3) Ask the developers for tables. They are willing to share.'
       write(*,'(A)') ''
       write(*,'(A)') '--- size of file "' // filename // '" needed for TEMPO microphysics is inconsistent with expected size.'
       error stop 'program aborted'

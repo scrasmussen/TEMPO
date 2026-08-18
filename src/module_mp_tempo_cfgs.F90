@@ -9,7 +9,7 @@ module module_mp_tempo_cfgs
 !> \section arg_table_ty_tempo_cfgs Argument Table
 !! \htmlinclude ty_tempo_cfgs.html
 !!
-  
+
   ! tempo configuration flags for init
   type :: ty_tempo_cfgs
     logical :: aerosolaware_flag = .true. !! flag to run aerosol-aware microphysics

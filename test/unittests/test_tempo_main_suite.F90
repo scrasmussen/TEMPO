@@ -1,7 +1,7 @@
 module test_tempo_main_suite
   !! unit test suite for module_mp_tempo_main
   use testdrive, only : new_unittest, unittest_type, error_type, check
-  use module_mp_tempo_params, only : wp, sp, dp, r_c, t_nc, r_s, tc, t0, &  
+  use module_mp_tempo_params, only : wp, sp, dp, r_c, t_nc, r_s, tc, t0, &
     r_r, n0r_exp, crg, org2, org1, bm_r, org1, am_r, cre, mu_r, &
     idx_bg1, r_g, n0g_exp, cgg, ogg2, ogg1, bm_g, am_g, cge, r_i, nt_i
   use module_mp_tempo_main, only : get_cloud_table_index, get_snow_table_index, &

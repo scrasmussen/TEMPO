@@ -1,17 +1,17 @@
 module module_mp_tempo_ml
-  !! neural network module designed for cloud droplet number concentration prediction 
+  !! neural network module designed for cloud droplet number concentration prediction
   !!
   !! inspired by work from [David John Gagne (NCAR)](https://github.com/NCAR/mlmicrophysics)
 
   use module_mp_tempo_params, only : wp, sp, dp
-  
+
   implicit none
   private
-  
+
   public :: ty_tempo_ml_data, save_or_read_ml_data, tempo_ml_predict_cloud_number, &
     nc_ml_nodes, nc_ml_input, nc_ml_output, nc_ml_trans_mean, nc_ml_trans_var, &
     nc_ml_w00, nc_ml_w01, nc_ml_b00, nc_ml_b01
-   
+
   type ty_tempo_ml_data
     integer :: input_size
     integer :: output_size
@@ -176,12 +176,12 @@ module module_mp_tempo_ml
 
   subroutine standard_scaler_transform(mean, var, raw_data, transformed_data)
     !! standard scaler transformer
-  
+
     real(wp), dimension(:,:), intent(in) :: raw_data
     real(wp), dimension(:), intent(in) :: mean, var
     real(wp), dimension(:,:), intent(out) :: transformed_data
     integer :: i
-    
+
     do i = 1, size(raw_data, 1)
       transformed_data(i,:) = (raw_data(i,:) - mean(i)) / sqrt(var(i))
     end do
@@ -194,12 +194,12 @@ module module_mp_tempo_ml
     real(wp), dimension(:,:), intent(in) :: input
     real(wp), dimension(:,:), intent(out) :: output
     integer :: i, j
-    
+
     do i = 1, size(input, 1)
       do j = 1, size(input, 2)
         output(i, j) = max(input(i,j), 0._wp)
       end do
     end do
   end subroutine relu_activation
-  
+
 end module module_mp_tempo_ml

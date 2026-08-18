@@ -19,7 +19,7 @@ program build_tables
   use module_mp_tempo_cfgs, only : ty_tempo_cfgs
 
 #ifdef build_tables_with_mpi
-  use mpi_f08 
+  use mpi_f08
 #endif
 
   implicit none
@@ -28,7 +28,7 @@ program build_tables
   type(ty_tempo_cfgs) :: tempo_cfgs
 
 #ifdef build_tables_with_mpi
-    integer :: ierror, mpi_dp_size  
+    integer :: ierror, mpi_dp_size
 #endif
 
   build_tables_rank = 0
